@@ -108,6 +108,17 @@ const VARIANTES = {
   'Tractions australiennes': ['Tractions australiennes', 'Tractions australiennes pieds surélevés']
 };
 let variantes = store.get('sh-var', {});
+const ECHAUFFEMENT = [
+  ['Rotations des poignets', 30, 'Mains jointes, dans un sens puis dans l\'autre'],
+  ['Moulinets des bras', 40, 'Grands cercles vers l\'avant puis vers l\'arrière'],
+  ['Rotations des épaules', 30, 'Haussements et cercles lents'],
+  ['Ouvertures de poitrine', 30, 'Bras tendus, ramène-les loin derrière'],
+  ['Rotations du bassin', 30, 'Mains sur les hanches'],
+  ['Rotations des genoux', 30, 'Pieds joints, mains sur les genoux'],
+  ['Jumping jacks', 45, 'Rythme régulier pour monter le cardio'],
+  ['Squats lents', 40, 'Descends sans forcer, talons au sol'],
+  ['Gainage', 30, 'Corps aligné, serre les abdos']
+];
 let programmes = [];   // fichiers JSON chargés
 let methode = null;
 
@@ -186,6 +197,7 @@ function recordAvant(k, unite){
   return m;
 }
 function cibleTxt(s){
+  if(s.kind === 'timer') return s.duree + ' s';
   if(s.kind === 'time') return fmt(D(s)) + ' de suspension';
   if(s.repsTxt) return s.repsTxt + ' reps';
   return R(s) + ' reps';
@@ -263,11 +275,12 @@ function renderApercu(){
     h += `</ul></div>`;
   }
   h += `<p class="small mute">« À vérifier » : valeur déduite de la vidéo, pas affichée clairement.</p>
+  <label class="sw"><span>Commencer par l'échauffement articulaire guidé (5 min)<br><span class="small mute">Minuteurs automatiques, mouvements généraux (pas issus de la vidéo)</span></span><input type="checkbox" id="ech" ${store.get('sh-ech', true) ? 'checked' : ''}></label>
   <button class="btn main big" id="go">Commencer</button>
   <p class="small mute">Astuce : lance ta musique dans YouTube Music avant, puis reviens ici. L'écran reste allumé pendant la séance.</p>`;
   app.innerHTML = h;
   $('#back').onclick = () => { vue = 'seances'; render() };
-  $('#go').onclick = () => startRun(choix);
+  $('#go').onclick = () => { const e = $('#ech').checked; store.set('sh-ech', e); startRun(choix, e) };
 }
 
 function renderMethode(){
@@ -285,9 +298,10 @@ function renderMethode(){
 }
 
 /* ---------- Séance en cours ---------- */
-function startRun(c){
+function startRun(c, echauff){
   audio(); garderEcran(true);
-  run = {nom:c.seance.nom, id:c.seance.id, steps:etapes(c.seance), i:0, phase:'work', log:[], records:[], debut:Date.now(), stepStart:Date.now(), chrono:null, restEnd:0, sel:null};
+  const ech = echauff ? ECHAUFFEMENT.map(([n, d, notes], i) => ({bloc:'Échauffement guidé', exo:n, notes, kind:'timer', duree:d, serie:i+1, nSeries:ECHAUFFEMENT.length, serieMot:'Mouvement', rest: i === ECHAUFFEMENT.length-1 ? 20 : 5})) : [];
+  run = {nom:c.seance.nom, id:c.seance.id, src:c.source.url, steps:[...ech, ...etapes(c.seance)], i:0, phase:'work', log:[], records:[], debut:Date.now(), stepStart:Date.now(), chrono:null, restEnd:0, sel:null};
   vue = 'run'; ['seances','histo','reglages'].forEach(n => $('#nav-' + n).classList.remove('on'));
   annoncer(); renderRun(); ecouter();
 }
@@ -296,12 +310,14 @@ function annoncer(){
   const s = stepCur(); if(!s) return;
   const prev = run.steps[run.i-1];
   let t = (!prev || prev.exo !== s.exo || prev.label !== s.label) ? nomComplet(s) + '. ' : '';
+  if(s.kind === 'timer'){ dire(`${s.exo}. ${s.duree} secondes.`); return }
   t += s.kind === 'time' ? `${D(s)} secondes.` : s.repsTxt ? s.repsTxt.replace('−','moins') + ' répétitions.' : `${R(s)} répétitions.`;
   dire(t);
 }
 function valider(val, opts = {}){
   if(!run || run.phase !== 'work') return;
   const s = stepCur(); const now = Date.now();
+  if(s.kind === 'timer') return finMinuteur();
   if(s.kind === 'time'){
     if(val == null) val = run.chrono ? Math.round((now - run.chrono)/1000) : D(s);
   } else if(val == null) val = typeof s.reps === 'number' ? R(s) : null;
@@ -350,10 +366,10 @@ function renderRun(){
   if(!run){ vue = 'seances'; return render() }
   if(run.phase === 'fin') return renderFin();
   const s = stepCur(), nxt = run.steps[run.i+1], rest = run.phase === 'rest';
-  const done = run.log.length, total = run.steps.filter(x => x.kind !== 'ladder').length + (run.steps.some(x => x.kind === 'ladder') ? 1 : 0);
+  const done = run.log.length, total = run.steps.filter(x => x.kind !== 'ladder' && x.kind !== 'timer').length + (run.steps.some(x => x.kind === 'ladder') ? 1 : 0);
   let h = `<div id="run" class="${rest ? 'rest' : ''}">
   <div class="row" style="justify-content:space-between"><span class="phase ${rest ? 'rest' : ''}">${rest ? 'Repos' : esc(s.bloc) + ' · ' + esc(serieTxt(s))}</span><span class="small mute" id="elapsed"></span></div>
-  <div class="bar"><i id="bar" style="width:${Math.min(100, done/total*100)}%"></i></div>`;
+  <div class="bar"><i id="bar" style="width:${s && s.kind === 'timer' ? 0 : Math.min(100, done/total*100)}%"></i></div>`;
   if(rest){
     const show = nxt;
     h += `<p class="target" id="cd">${fmt((run.restEnd - Date.now())/1000)}</p>
@@ -363,7 +379,9 @@ function renderRun(){
   } else {
     h += `<p class="exo">${esc(nomComplet(s))}${s.deduit ? '<span class="tag">à vérifier</span>' : ''}</p>`;
     if(s.variantes) h += `<div class="row chips">${s.variantes.map(v => `<button class="chip ${exoReel(s) === v ? 'on' : ''}" data-var="${esc(v)}">${esc(v === s.exo ? 'Normales' : v.replace(s.exo + ' ', ''))}</button>`).join('')}</div>`;
-    if(s.kind === 'time'){
+    if(s.kind === 'timer'){
+      h += `<p class="target" id="tm">${fmt(s.duree - (Date.now() - run.stepStart)/1000)}</p><button class="btn main big" id="tmnext">Mouvement suivant</button>`;
+    } else if(s.kind === 'time'){
       h += `<p class="target" id="chrono">${run.chrono ? fmt((Date.now()-run.chrono)/1000) : fmt(0)}<small> / ${fmt(D(s))}</small></p>
       ${run.chrono ? `<button class="btn main big" id="ok">Fini (${'<span id="okv"></span>'})</button>` : `<button class="btn main big" id="startc">Lancer le chrono</button>`}`;
     } else {
@@ -374,8 +392,9 @@ function renderRun(){
       <button class="btn main big" id="ok">Fini${(run.sel ?? def) != null ? ' : ' + (run.sel ?? def) : ''}</button>
       ${s.kind === 'ladder' ? '<button class="btn big" id="echec" style="font-size:18px">J\'ai atteint l\'échec</button>' : ''}`;
     }
-    h += `<div class="mic"><span class="dot" id="dot"></span><span id="mictxt">${settings.voix ? 'Micro en attente…' : 'Commande vocale désactivée'}</span></div>`;
+    if(s.kind !== 'timer') h += `<div class="mic"><span class="dot" id="dot"></span><span id="mictxt">${settings.voix ? 'Micro en attente…' : 'Commande vocale désactivée'}</span></div>`;
     if(s.notes) h += `<p class="notes">${esc(s.notes)}</p>`;
+    if(s.video != null && run.src) h += `<a class="btn" href="${esc(run.src)}&t=${s.video}s" target="_blank" rel="noopener">Voir la démo dans la vidéo</a><p class="small mute" style="margin-top:-6px">Ouvre YouTube au bon passage (ta musique se mettra en pause).</p>`;
     if(s.kind === 'emom') h += `<p class="notes">Une série par minute : le repos est le temps qui reste dans la minute.</p>`;
     if(nxt) h += `<p class="next">Ensuite : ${esc(nomComplet(nxt))} · ${esc(cibleTxt(nxt))}</p>`;
   }
@@ -386,6 +405,7 @@ function renderRun(){
   on('echec', () => valider(run.sel ?? null, {echec:true}));
   on('stop', () => { if(run.stopAsk){ finir() } else { run.stopAsk = true; toast('Touche encore « Terminer » pour finir la séance'); setTimeout(() => run && (run.stopAsk = false), 3000) } });
   on('startc', demarrerChrono);
+  on('tmnext', finMinuteur);
   on('m15', () => { run.restEnd -= 15000 }); on('p15', () => { run.restEnd += 15000; run.restTotal += 15 });
   app.querySelectorAll('.chip[data-var]').forEach(b => b.onclick = () => { choisirVariante(stepCur(), b.dataset.var); renderRun() });
   app.querySelectorAll('.keypad button').forEach(b => b.onclick = () => { run.sel = +b.dataset.v; renderRun() });
@@ -398,8 +418,15 @@ function renderRun(){
       const left = (run.restEnd - Date.now())/1000, sec = Math.ceil(left);
       const cd = $('#cd'); if(cd) cd.textContent = fmt(left);
       if(sec !== lastSec && sec <= 3 && sec >= 1) sons.tic();
+      if(sec === 10 && lastSec !== 10 && run.restTotal > 15){ const n = run.steps[run.i+1]; if(n) dire(`Dans 10 secondes : ${nomComplet(n)}, ${n.kind === 'time' ? D(n) + ' secondes' : n.kind === 'timer' ? n.duree + ' secondes' : (n.repsTxt ? n.repsTxt.replace('−','moins') : R(n)) + ' répétitions'}.`) }
       lastSec = sec;
       if(left <= 0){ sons.finRepos(); suivant() }
+    } else if(stepCur() && stepCur().kind === 'timer'){
+      const left = stepCur().duree - (Date.now() - run.stepStart)/1000, sec = Math.ceil(left), t = $('#tm');
+      if(t) t.textContent = fmt(left);
+      if(sec !== lastSec && sec <= 3 && sec >= 1) sons.tic();
+      lastSec = sec;
+      if(left <= 0) finMinuteur();
     } else if(run.chrono){
       const v = (Date.now()-run.chrono)/1000, c = $('#chrono'), o = $('#okv');
       if(c) c.firstChild.textContent = fmt(v); if(o) o.textContent = fmt(v);
@@ -407,6 +434,12 @@ function renderRun(){
     }
   };
   loop(); tick = setInterval(loop, 250);
+}
+function finMinuteur(){
+  if(!run || run.phase !== 'work' || stepCur().kind !== 'timer') return;
+  sons.finRepos();
+  if(run.i >= run.steps.length-1) return finir();
+  const s = stepCur(); run.phase = 'rest'; run.restEnd = Date.now() + s.rest*1000; run.restTotal = s.rest; renderRun();
 }
 function demarrerChrono(){
   if(!run || run.phase !== 'work' || stepCur().kind !== 'time' || run.chrono) return;
@@ -485,6 +518,7 @@ function commande(txt){
   }
 }
 function ecouter(){
+  if(run && stepCur() && stepCur().kind === 'timer') return majMic();
   if(!settings.voix || !SR || !run || run.phase !== 'work') return majMic();
   ecoute = true; if(rec) return;
   try{
@@ -528,6 +562,33 @@ function calendrier(h, decal){
   <div class="legend"><span><i style="background:var(--acc);height:10px;width:10px;border-radius:50%"></i>Séance faite</span><span><i style="border:2px solid var(--mute);height:10px;width:10px;border-radius:50%;background:none"></i>Prévue</span></div>`;
 }
 let calDecal = 0;
+function bilan(h, poids, decal){
+  const ref = new Date(); ref.setDate(1); ref.setHours(0,0,0,0); ref.setMonth(ref.getMonth() + decal);
+  const debut = ref.getTime(), fin = new Date(ref.getFullYear(), ref.getMonth()+1, 1).getTime();
+  const prev = new Date(ref.getFullYear(), ref.getMonth()-1, 1).getTime();
+  const dans = (a, b) => h.filter(s => s.debut >= a && s.debut < b);
+  const m = dans(debut, fin), mp = dans(prev, debut);
+  const reps = l => l.reduce((a, s) => a + s.series.filter(x => x.unite === 'reps').reduce((b, x) => b + (x.valeur || 0), 0), 0);
+  const r = reps(m), rp = reps(mp);
+  const pm = poids.filter(p => { const t = new Date(p.d + 'T12:00').getTime(); return t >= debut && t < fin });
+  const avant = poids.filter(p => new Date(p.d + 'T12:00').getTime() < debut).pop();
+  const p0 = avant || pm[0], p1 = pm[pm.length-1];
+  const dP = p0 && p1 && p0 !== p1 ? Math.round((p1.kg - p0.kg)*10)/10 : null;
+  const best = l => { const o = {}; l.forEach(s => s.series.forEach(x => { if(x.valeur == null) return; const k = cle(x.exo, x.label); o[k] = Math.max(o[k] ?? 0, x.valeur) })); return o };
+  const b = best(m), bp = best(mp);
+  const prog = Object.keys(b).filter(k => bp[k] != null && b[k] !== bp[k]).map(k => ({k, de:bp[k], a:b[k]})).sort((x, y) => (y.a - y.de) - (x.a - x.de)).slice(0, 5);
+  const ress = m.filter(s => s.ressenti).map(s => s.ressenti);
+  const nom = ref.toLocaleDateString('fr-FR', {month:'long'});
+  const delta = (v, vp) => vp ? ` <span class="small" style="color:${v >= vp ? 'var(--ok)' : 'var(--warn)'}">${v >= vp ? '+' : ''}${v - vp} vs mois d'avant</span>` : '';
+  if(!m.length && !pm.length) return `<div class="card"><b>Bilan de ${esc(nom)}</b><p class="small mute">Rien d'enregistré ce mois-ci.</p></div>`;
+  return `<div class="card"><b>Bilan de ${esc(nom)}</b><ul class="list">
+  <li><span>Séances</span><span><b>${m.length}</b>${delta(m.length, mp.length)}</span></li>
+  <li><span>Répétitions</span><span><b>${r}</b>${delta(r, rp)}</span></li>
+  ${dP != null ? `<li><span>Poids</span><span><b>${dP > 0 ? '+' : ''}${dP} kg</b> <span class="small mute">(${esc(p1.kg)} kg)</span></span></li>` : p1 ? `<li><span>Poids</span><span><b>${esc(p1.kg)} kg</b></span></li>` : ''}
+  ${ress.length ? `<li><span>Ressenti moyen</span><span><b>${Math.round(ress.reduce((a, v) => a + v, 0) / ress.length * 10)/10}/10</b></span></li>` : ''}
+  ${prog.map(x => `<li><span>${esc(x.k)}</span><span style="color:${x.a > x.de ? 'var(--ok)' : 'var(--warn)'}"><b>${x.de} → ${x.a}</b></span></li>`).join('')}
+  </ul>${prog.length ? '<p class="small mute">Meilleure série du mois comparée au mois précédent.</p>' : ''}</div>`;
+}
 const jour = (d = new Date()) => d.toLocaleDateString('fr-CA');
 const dateFr = iso => new Date(iso + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
 function courbe(svg, series, unit){
@@ -566,6 +627,7 @@ function renderHisto(){
   let html = `<h2>Suivi</h2>
   <div class="row"><div class="card" style="flex:1;margin:4px 0"><span class="phase">Séances</span><p class="target" style="font-size:40px">${h.length}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Ces 7 jours</span><p class="target" style="font-size:40px">${semaine}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Semaines d'affilée</span><p class="target" style="font-size:40px">${serieSemaines(h)}</p></div></div>
   <div class="card">${calendrier(h, calDecal)}</div>
+  ${bilan(h, poids, calDecal)}
   <div class="card"><div class="row" style="justify-content:space-between"><b>Poids</b>${lastP ? `<span class="mute">${esc(lastP.kg)} kg${diff != null ? ` · ${diff > 0 ? '+' : ''}${diff} kg depuis le début` : ''}</span>` : ''}</div>
   ${depuis != null && depuis >= 7 ? `<p class="small" style="color:var(--warn)">Dernière pesée il y a ${depuis} jours : c'est le moment d'en ajouter une.</p>` : ''}
   ${poids.length ? '<svg class="courbe" id="c-poids"></svg>' : '<p class="mute small">Entre ta première pesée, puis une par semaine (même jour, le matin à jeun, c\'est l\'idéal).</p>'}

@@ -1,4 +1,4 @@
-const V = 'sport-heca-v2';
+const V = 'sport-heca-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'programmes/tractions-brieuc-le-dantec.json', 'programmes/callisthenie-debuter-brieuc-le-dantec.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting() });

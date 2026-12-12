@@ -97,6 +97,17 @@ input.f{font:inherit;font-size:16px;min-height:48px;background:var(--bg);color:v
 .cal-d.fait{background:var(--acc);color:#fff;font-weight:700}
 .cal-d.prevu{border:2px solid var(--line)}
 .cal-d.auj{outline:2px solid var(--ink);outline-offset:-2px}
+.bloc-t{font-size:20px;font-weight:800;margin:0 0 6px}
+.ex{padding:14px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{margin-top:8px}
+.ex-n{font-size:18px;font-weight:700;margin:0 0 8px;line-height:1.25}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.lien{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:15px;font-weight:600}
+.steps{margin:0;padding:0;list-style:none;counter-reset:n}
+.steps li{counter-increment:n;position:relative;padding:6px 0 6px 38px;font-size:16px}
+.steps li::before{content:counter(n);position:absolute;left:0;top:5px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.steps li:not(:last-child)::after{content:'';position:absolute;left:13px;top:32px;bottom:-6px;width:1px;background:var(--line)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 a{color:var(--ink)}
 </style>
@@ -328,26 +339,30 @@ function renderSeances(){
 }
 function trouver(id){ for(const p of programmes) for(const s of p.seances) if(s.id === id) return {seance:s, source:p.source}; return null }
 
+function pills(arr){ return `<div class="pills">${arr.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` }
 function renderApercu(){
-  const {seance, source} = choix; let h = `<button class="btn" id="back">← Retour</button><h2>${esc(seance.nom)}</h2>`;
-  for(const b of seance.blocs){
-    h += `<div class="card"><b>${esc(b.nom)}</b>${b.tours ? ` <span class="mute">· ${b.tours} tours, ${b.repos_entre_series_s}s entre exercices</span>` : ''}<ul class="list">`;
+  const {seance, source} = choix;
+  let h = `<button class="btn" id="back">← Retour</button><h2 style="margin-top:14px">${esc(seance.nom)}</h2>`;
+  seance.blocs.forEach((b, bi) => {
+    h += `<div class="card"><p class="bloc-t">${esc(b.nom)}</p>${b.tours ? pills([b.tours + ' tours', b.repos_entre_series_s + ' s entre exercices']) : ''}`;
     for(const e of b.exercices){
-      let d = '';
-      if(e.type === 'emom') d = e.sous_series.map(s => `${s.series}×${s.reps} ${s.prise}`).join(', ') + ' · 1 série par minute';
-      else if(e.type === 'echelle') d = `échelle 1, 2, 3… jusqu'à l'échec · ${e.repos_s}s`;
-      else if(e.sous_series) d = `${e.series}× (${e.sous_series.map(s => s.reps + ' ' + s.prise).join(', ')}) · ${e.repos_s}s`;
-      else if(e.duree_cible_s) d = `${e.series}× ${e.duree_cible_s}s · repos ${e.repos_s}s`;
-      else if(b.type === 'circuit') d = `${e.reps} reps`;
-      else d = `${e.series}× ${String(e.reps).replace('max-1..2','max − 1 à 2')} · repos ${e.repos_s}s`;
-      const vid = e.video_t != null ? ` <a class="small" href="${esc(source.url)}&t=${e.video_t}s" target="_blank" rel="noopener">voir</a>` : '';
-      h += `<li><span>${esc(e.nom)}${e.deduit ? '<span class="tag">à vérifier</span>' : ''}${vid}</span><span class="mute" style="text-align:right">${esc(d)}</span></li>`;
+      let p = [];
+      if(e.type === 'emom') p = [...e.sous_series.map(s => `${s.series} × ${s.reps} ${s.prise}`), '1 série par minute'];
+      else if(e.type === 'echelle') p = ['Échelle 1, 2, 3…', "jusqu'à l'échec", `repos ${e.repos_s} s`];
+      else if(e.sous_series) p = [`${e.series} séries`, ...e.sous_series.map(s => `${s.reps} ${s.prise}`), `repos ${e.repos_s} s`];
+      else if(e.duree_cible_s) p = [`${e.series} séries`, `${e.duree_cible_s} s`, `repos ${e.repos_s} s`];
+      else if(b.type === 'circuit') p = [`${e.reps} reps`];
+      else p = [`${e.series} séries`, `${String(e.reps).replace('max-1..2', 'max − 1 à 2')} reps`, `repos ${e.repos_s} s`];
+      h += `<div class="ex"><p class="ex-n">${esc(e.nom)}</p>${pills(p)}`;
+      if(e.notes) h += `<p class="small mute" style="margin-top:6px">${esc(e.notes)}</p>`;
+      if(e.deduit || e.video_t != null) h += `<div class="row" style="margin-top:8px">${e.deduit ? '<span class="tag" style="margin:0">à vérifier</span>' : ''}${e.video_t != null ? `<a class="lien" href="${esc(source.url)}&t=${e.video_t}s" target="_blank" rel="noopener">▶ Voir la démo</a>` : ''}</div>`;
+      h += `</div>`;
     }
-    h += `</ul></div>`;
-  }
+    h += `</div>`;
+  });
   h += `<p class="small mute">« À vérifier » : valeur déduite de la vidéo, pas affichée clairement.</p>
   <label class="sw"><span>Commencer par l'échauffement articulaire guidé (5 min)<br><span class="small mute">Minuteurs automatiques, mouvements généraux (pas issus de la vidéo)</span></span><input type="checkbox" id="ech" ${store.get('sh-ech', true) ? 'checked' : ''}></label>
-  <button class="btn main big" id="go">Commencer</button>
+  <button class="btn main big" id="go" style="margin-top:12px">Commencer</button>
   <p class="small mute">Astuce : lance ta musique dans YouTube Music avant, puis reviens ici. L'écran reste allumé pendant la séance.</p>`;
   app.innerHTML = h;
   $('#back').onclick = () => aller('seances');
@@ -355,14 +370,17 @@ function renderApercu(){
 }
 
 function renderMethode(){
-  const m = methode; let h = `<button class="btn" id="back">← Retour</button><h2>${esc(m.source.titre)}</h2><p class="small mute">D'après <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.auteur)}</a>.</p>`;
+  const m = methode;
+  let h = `<button class="btn" id="back">← Retour</button><h2 style="margin-top:14px">${esc(m.source.titre)}</h2><p class="small mute">D'après <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.auteur)}</a>.</p>`;
   for(const e of m.etapes){
-    h += `<div class="card"><b>${esc(e.nom)}</b>`;
-    if(e.frequence) h += ` <span class="mute">· ${e.frequence.par_semaine[0] === e.frequence.par_semaine[1] ? e.frequence.par_semaine[0] : e.frequence.par_semaine.join(' à ')} fois/semaine</span>`;
-    if(e.progressions) h += `<ul class="list">` + e.progressions.map(p => `<li><span>${esc(p.fondamental)}${p.deduit ? '<span class="tag">à vérifier</span>' : ''}</span><span class="mute" style="text-align:right">${p.niveaux.map(esc).join(' → ')}</span></li>`).join('') + `</ul>`;
-    if(e.structure_seance) h += `<ul class="list">` + e.structure_seance.map(s => `<li><span>${esc(s)}</span></li>`).join('') + `</ul>`;
-    if(e.organisations) h += `<p class="mute small">Organisation : ${e.organisations.map(o => esc(o.replace(/_/g,' '))).join(' ou ')}</p>`;
-    if(e.a_completer) h += `<p class="small" style="color:var(--warn)">À compléter : ${esc(e.a_completer)}</p>`;
+    const f = e.frequence && e.frequence.par_semaine;
+    h += `<div class="card"><p class="bloc-t">${esc(e.nom)}</p>${f ? pills([(f[0] === f[1] ? f[0] : f[0] + ' à ' + f[1]) + ' fois par semaine']) : ''}`;
+    if(e.progressions) for(const p of e.progressions){
+      h += `<div class="ex"><p class="ex-n">${esc(p.fondamental)}${p.deduit ? ' <span class="tag">à vérifier</span>' : ''}</p><ol class="steps">${p.niveaux.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`;
+    }
+    if(e.structure_seance) h += `<div class="ex"><p class="ex-n">Déroulé d'une séance</p><ol class="steps">${e.structure_seance.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+    if(e.organisations) h += `<div class="ex"><p class="ex-n">Organisation de la semaine</p>${pills(e.organisations.map(o => o.replace(/_/g, ' ')))}</div>`;
+    if(e.a_completer) h += `<p class="small" style="color:var(--warn);margin-top:10px">À compléter : ${esc(e.a_completer)}</p>`;
     h += `</div>`;
   }
   app.innerHTML = h; $('#back').onclick = () => aller('seances');

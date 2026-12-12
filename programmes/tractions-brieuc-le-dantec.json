@@ -1,0 +1,44 @@
+{
+  "source": {"titre": "APPRENDRE et PERFECTIONNER les TRACTIONS (Circuits)", "auteur": "Brieuc Le Dantec", "url": "https://www.youtube.com/watch?v=J40yK2wWR-A"},
+  "seances": [
+    {
+      "id": "tractions-apprendre", "nom": "Circuit 1 : apprendre les tractions", "niveau": "debutant",
+      "frequence": {"par_semaine": [2, 3], "jours_repos_entre": [1, 2]},
+      "blocs": [
+        {"nom": "Échauffement", "type": "circuit", "tours": 3, "repos_entre_series_s": 30, "exercices": [
+          {"nom": "Tractions australiennes", "reps": 10, "notes": "1er tour lent, puis plus de tonus"},
+          {"nom": "Pompes", "reps": 10, "deduit": true, "notes": "de plus en plus explosives, à genoux possible"}
+        ]},
+        {"nom": "Circuit", "type": "series", "exercices": [
+          {"nom": "Tractions négatives", "series": 4, "reps": 6, "repos_s": 90, "notes": "descente la plus lente possible", "video_t": 239},
+          {"nom": "Tractions scapulaires", "series": 4, "reps": 8, "deduit": true, "repos_s": 60, "video_t": 387},
+          {"nom": "Tractions australiennes 3 prises", "series": 2, "sous_series": [
+            {"prise": "pronation", "reps": 15}, {"prise": "supination", "reps": 15}, {"prise": "neutre", "reps": 15}],
+           "repos_s": 45, "repos_apres_s": 60, "video_t": 451},
+          {"nom": "Suspension à la barre", "series": 4, "duree_cible_s": 30, "repos_s": 60, "notes": "serrer fort, battre son temps", "video_t": 529}
+        ]}
+      ]
+    },
+    {
+      "id": "tractions-perfectionner", "nom": "Circuit 2 : se perfectionner", "niveau": "intermediaire",
+      "frequence": {"par_semaine": [2, 2], "jours_repos_entre": [1, 2]},
+      "blocs": [
+        {"nom": "Échauffement", "type": "circuit", "tours": 3, "repos_entre_series_s": 30, "notes": "angle plus horizontal", "exercices": [
+          {"nom": "Tractions australiennes", "reps": 10},
+          {"nom": "Pompes", "reps": 10, "deduit": true}
+        ]},
+        {"nom": "Circuit", "type": "series", "exercices": [
+          {"nom": "Tractions pronation", "series": 3, "reps": "max-1..2", "repos_s": 60, "video_t": 663},
+          {"nom": "Tractions supination", "series": 3, "reps": "max-1..2", "repos_s": 60, "video_t": 709},
+          {"nom": "Tractions prise neutre", "series": 3, "reps": "max-1..2", "repos_s": 60, "video_t": 748},
+          {"nom": "Tractions scapulaires", "series": 3, "reps": 10, "repos_s": 60, "video_t": 820},
+          {"nom": "Tractions australiennes EMOM", "type": "emom", "sous_series": [
+            {"prise": "pronation", "series": 3, "reps": 15}, {"prise": "supination", "series": 3, "reps": 15}],
+           "repos_entre_prises_s": 60, "video_t": 893},
+          {"nom": "Tractions prise large en échelle", "type": "echelle", "reps_depart": 1, "increment": 1, "repos_s": 30, "jusqu_a": "echec", "video_t": 952},
+          {"nom": "Suspension à la barre", "series": 3, "duree_cible_s": 60, "deduit": true, "repos_s": 60, "video_t": 1018}
+        ]}
+      ]
+    }
+  ]
+}

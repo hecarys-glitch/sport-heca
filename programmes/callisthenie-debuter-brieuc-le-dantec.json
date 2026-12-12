@@ -1,0 +1,22 @@
+{
+  "source": {"titre": "Débuter et Exceller en Callisthénie (version courte)", "auteur": "Brieuc Le Dantec", "url": "https://www.youtube.com/watch?v=yNKgr9_edyo"},
+  "type": "methode",
+  "etapes": [
+    {"id": "acclimatation", "nom": "Étape 1 : acclimatation", "frequence": {"par_semaine": [3, 5]},
+     "progressions": [
+       {"fondamental": "Tractions", "niveaux": ["Tractions australiennes (de plus en plus basses)", "Tractions négatives", "Tractions"]},
+       {"fondamental": "Pompes", "niveaux": ["Pompes surélevées (de moins en moins)", "Pompes à genoux", "Pompes"]},
+       {"fondamental": "Pistol squat", "niveaux": ["Squat assisté", "Squat", "Pistol assisté", "Pistol squat"]},
+       {"fondamental": "Gainage", "niveaux": ["Gainage à genoux", "Gainage"]},
+       {"fondamental": "L-sit", "niveaux": ["L-sit jambes pliées", "L-sit jambes tendues"], "deduit": true},
+       {"fondamental": "Dips", "niveaux": ["Dips jambes pliées au sol", "Dips jambes tendues", "Dips négatifs", "Dips"]}
+     ],
+     "circuit_exemple": null, "a_completer": "circuit affiché vers 0:36"},
+    {"id": "exploration", "nom": "Étape 2 : exploration",
+     "organisations": ["push_pull_legs", "groupe_musculaire"],
+     "structure_seance": ["Échauffement", "Apprentissage d'une figure (20 min min.)", "Renforcement selon le jour"],
+     "a_completer": "plannings affichés vers 0:58 et 1:03"},
+    {"id": "performance", "nom": "Étape 3 : performance", "frequence": {"par_semaine": [7, 7]},
+     "structure_seance": ["Force statique", "Force de base : 1 tirage + 1 poussée", "Dynamique / freestyle", "Abdos"]}
+  ]
+}

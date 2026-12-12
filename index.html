@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sport Heca</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16191c">
+<meta name="description" content="Appli perso pour suivre une séance de sport guidée : séries, repos avec bips, validation à la voix et historique de progression.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#16191c;--panel:#22272c;--line:#343b42;--ink:#f2f4f5;--mute:#9aa4ad;--acc:#e8251a;--ok:#3fb27f;--warn:#e9b949}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:18px;white-space:nowrap;margin:0;flex:1;letter-spacing:-.01em}
+nav{display:flex;gap:6px}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;min-height:40px}
+nav button.on{color:var(--ink);border-color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 32px)}
+h2{font-size:28px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}
+h3{font-size:17px;margin:20px 0 8px}
+p{margin:6px 0}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.card{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0}
+button,.btn{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.big{width:100%;min-height:72px;font-size:22px;border-radius:16px}
+.btn:focus-visible,nav button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>.btn{flex:1}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);margin-left:6px;vertical-align:middle;white-space:nowrap}
+.seance{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);margin:10px 0}
+.seance b{font-size:18px;display:block}
+/* écran séance */
+#run{display:flex;flex-direction:column;gap:14px}
+.phase{font-size:14px;font-weight:700;color:var(--mute)}
+.phase.rest{color:var(--ok)}
+.exo{font-size:clamp(30px,8vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
+.target{font-size:clamp(56px,20vw,120px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.target small{font-size:.3em;font-weight:600;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.rest .bar i{background:var(--ok)}
+.mic{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);min-height:24px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+.dot.live{background:var(--acc);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot.live{animation:none}.bar i{transition:none}}
+.keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keypad button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;font-weight:700}
+.keypad button.sel{background:var(--ink);color:var(--bg)}
+.next{font-size:15px;color:var(--mute)}
+.notes{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+label.sw input{width:24px;height:24px;accent-color:var(--acc)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px}
+.chart div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+select{font:inherit;font-size:16px;min-height:48px;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.courbe{width:100%;height:180px;display:block;margin-top:8px}
+.courbe text{fill:var(--mute);font-size:11px}
+input.f{font:inherit;font-size:16px;min-height:48px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex:1;width:100%}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:4px}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+.cal-h{font-size:12px;color:var(--mute)}
+.cal-d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-d.fait{background:var(--acc);color:#fff;font-weight:700}
+.cal-d.prevu{border:2px solid var(--line)}
+.cal-d.auj{outline:2px solid var(--ink);outline-offset:-2px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sport Heca</h1>
+  <nav>
+    <button id="nav-seances" class="on">Séances</button>
+    <button id="nav-histo">Suivi</button>
+    <button id="nav-reglages">Réglages</button>
+  </nav>
+</header>
+<main id="app"><p class="mute">Chargement…</p></main>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+let settings = Object.assign({voix:true, annonces:true, bips:true, volume:0.6, jours:[1,3,5], heure:'18:30'}, store.get('sh-settings', {}));
+const VARIANTES = {
+  'Pompes': ['Pompes', 'Pompes à genoux', 'Pompes surélevées'],
+  'Tractions australiennes': ['Tractions australiennes', 'Tractions australiennes pieds surélevés']
+};
+let variantes = store.get('sh-var', {});
+let programmes = [];   // fichiers JSON chargés
+let methode = null;
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600) }
+function fmt(s){ s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') }
+function today(d = new Date()){ return d.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'}) }
+
+/* ---------- Sons (Web Audio : pas de prise de focus audio, la musique continue) ---------- */
+let ac = null;
+function audio(){ if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)() }catch(e){} } if(ac && ac.state === 'suspended') ac.resume(); return ac }
+function bip(freq = 880, dur = .15, n = 1, gap = .12){
+  if(!settings.bips) return; const c = audio(); if(!c) return;
+  for(let i = 0; i < n; i++){
+    const t = c.currentTime + i*(dur+gap), o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(settings.volume, t+.01); g.gain.setValueAtTime(settings.volume, t+dur-.03); g.gain.linearRampToValueAtTime(0, t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }
+}
+const sons = { debutRepos: () => bip(660,.18,2), tic: () => bip(880,.09), finRepos: () => bip(1175,.5), valide: () => bip(988,.08,1), cible: () => bip(1320,.25,2,.08) };
+function dire(txt){
+  if(!settings.annonces || !('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; u.rate = 1.05; speechSynthesis.speak(u) }catch(e){}
+}
+
+/* ---------- Écran allumé ---------- */
+let lock = null;
+async function garderEcran(on){
+  try{
+    if(on && 'wakeLock' in navigator && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null) }
+    if(!on && lock){ await lock.release(); lock = null }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && run && run.phase !== 'fin') garderEcran(true) });
+
+/* ---------- Programmes -> liste d'étapes ---------- */
+function etapes(seance){
+  const out = []; let ladder = 0;
+  const base = (b, e, extra) => Object.assign({bloc:b.nom, exo:e.nom, notes:e.notes || b.notes || '', deduit:!!e.deduit, video:e.video_t, variantes:VARIANTES[e.nom] || null, kind:'reps', reps:e.reps ?? null, duree:e.duree_cible_s ?? null, rest:0}, extra);
+  for(const b of seance.blocs){
+    if(b.type === 'circuit'){
+      for(let t = 1; t <= b.tours; t++) b.exercices.forEach(e => out.push(base(b, e, {serie:t, nSeries:b.tours, serieMot:'Tour', rest:b.repos_entre_series_s || 0})));
+      continue;
+    }
+    for(const e of b.exercices){
+      if(e.type === 'emom'){
+        e.sous_series.forEach((s, si) => { for(let i = 1; i <= s.series; i++){
+          const last = i === s.series;
+          out.push(base(b, e, {label:s.prise, reps:s.reps, serie:i, nSeries:s.series, kind:'emom', rest: last ? (si < e.sous_series.length-1 ? e.repos_entre_prises_s || 60 : 60) : 'emom'}));
+        }});
+      } else if(e.type === 'echelle'){
+        ladder++;
+        for(let r = e.reps_depart || 1, i = 1; i <= 25; r += e.increment || 1, i++) out.push(base(b, e, {reps:r, serie:i, nSeries:null, serieMot:'Palier', kind:'ladder', ladder, rest:e.repos_s || 30}));
+      } else if(e.sous_series){
+        for(let i = 1; i <= e.series; i++) e.sous_series.forEach((s, si) => {
+          const lastSub = si === e.sous_series.length-1;
+          out.push(base(b, e, {label:s.prise, reps:s.reps, serie:i, nSeries:e.series, rest: lastSub ? (e.repos_apres_s || e.repos_s || 60) : (e.repos_s || 45)}));
+        });
+      } else {
+        for(let i = 1; i <= (e.series || 1); i++) out.push(base(b, e, {serie:i, nSeries:e.series || 1, kind: e.duree_cible_s ? 'time' : 'reps', rest:e.repos_s || 60}));
+      }
+    }
+  }
+  out.forEach((s, i) => { if(typeof s.reps === 'string') s.repsTxt = s.reps.replace('max-1..2', 'max − 1 à 2'); if(i === out.length-1) s.rest = 0 });
+  return out;
+}
+let prog = store.get('sh-prog', {});
+const cle = (exo, label) => exo + (label ? ' · ' + label : '');
+const bonus = s => prog[cle(exoReel(s), s.label)] || 0;
+function R(s){ return typeof s.reps === 'number' && s.kind !== 'ladder' ? Math.max(1, s.reps + bonus(s)) : s.reps }
+function D(s){ return s.duree == null ? null : Math.max(5, s.duree + 5*bonus(s)) }
+function recordAvant(k, unite){
+  let m = null;
+  const voir = x => { if(cle(x.exo, x.label) === k && x.unite === unite && x.valeur != null) m = Math.max(m ?? 0, x.valeur) };
+  store.get('sh-histo', []).forEach(se => se.series.forEach(voir)); if(run) run.log.forEach(voir);
+  return m;
+}
+function cibleTxt(s){
+  if(s.kind === 'time') return fmt(D(s)) + ' de suspension';
+  if(s.repsTxt) return s.repsTxt + ' reps';
+  return R(s) + ' reps';
+}
+function serieTxt(s){ return s.nSeries ? `${s.serieMot || 'Série'} ${s.serie}/${s.nSeries}` : `${s.serieMot || 'Série'} ${s.serie}` }
+function exoReel(s){ return s.variantes ? (variantes[s.exo] || s.exo) : s.exo }
+function nomComplet(s){ return exoReel(s) + (s.label ? ' · ' + s.label : '') }
+function choisirVariante(s, v){ variantes[s.exo] = v; store.set('sh-var', variantes) }
+
+/* ---------- Navigation ---------- */
+let vue = 'seances', run = null;
+function nav(v){
+  if(run && run.phase !== 'fin' && v !== 'run'){ if(!confirmInline(v)) return }
+  vue = v;
+  ['seances','histo','reglages'].forEach(n => $('#nav-' + n).classList.toggle('on', n === v));
+  render();
+}
+let quitPending = null;
+function confirmInline(v){
+  if(quitPending === v){ quitPending = null; stopRun(false); return true }
+  quitPending = v; toast('Séance en cours : touche encore pour quitter'); setTimeout(() => quitPending = null, 3000); return false;
+}
+$('#nav-seances').onclick = () => nav('seances');
+$('#nav-histo').onclick = () => nav('histo');
+$('#nav-reglages').onclick = () => nav('reglages');
+
+function render(){
+  if(vue === 'run') return renderRun();
+  if(vue === 'histo') return renderHisto();
+  if(vue === 'reglages') return renderReglages();
+  if(vue === 'apercu') return renderApercu();
+  if(vue === 'methode') return renderMethode();
+  renderSeances();
+}
+
+/* ---------- Liste des séances ---------- */
+let choix = null;
+function renderSeances(){
+  const histo = store.get('sh-histo', []);
+  let h = `<h2>On s'y remet.</h2><p class="mute">Choisis une séance. Pendant l'effort, dis « fini » puis ton nombre de répétitions (ex. « fini, 8 ») : le repos démarre tout seul.</p>`;
+  const auj = new Date().getDay(), faitAuj = histo.some(x => !x.libre && jour(new Date(x.debut)) === jour()), st = serieSemaines(histo);
+  if(settings.jours.includes(auj) && !faitAuj) h += `<div class="card" style="border:1px solid var(--acc)"><b>C'est jour d'entraînement.</b><p class="small mute">Prévu à ${esc(settings.heure)}.${st ? ` Ne casse pas ta série de ${st} semaine${st > 1 ? 's' : ''} !` : ''}</p></div>`;
+  else if(faitAuj) h += `<div class="card"><b>Séance faite aujourd'hui. Bien joué.</b>${st ? `<p class="small mute">Série en cours : ${st} semaine${st > 1 ? 's' : ''} d'affilée.</p>` : ''}</div>`;
+  if(histo.length){ const d = histo[histo.length-1]; h += `<p class="small mute">Dernière séance : ${esc(d.nom)}, ${esc(today(new Date(d.debut)))}.</p>` }
+  for(const p of programmes){
+    h += `<h3>${esc(p.source.titre)}</h3>`;
+    p.seances.forEach(s => {
+      const f = s.frequence?.par_semaine; const n = etapes(s).length;
+      h += `<button class="seance" data-id="${esc(s.id)}"><b>${esc(s.nom)}</b><span class="mute small">Niveau ${esc(s.niveau)} · ${f ? esc(f[0] === f[1] ? f[0] : f[0] + ' à ' + f[1]) + ' fois par semaine · ' : ''}${n} séries</span></button>`;
+    });
+    h += `<p class="small mute">Programme de <a href="${esc(p.source.url)}" target="_blank" rel="noopener">${esc(p.source.auteur)}</a> (YouTube), retranscrit pour usage perso.</p>`;
+  }
+  if(methode) h += `<h3>Pour aller plus loin</h3><button class="seance" id="go-methode"><b>${esc(methode.source.titre)}</b><span class="mute small">Méthode en 3 étapes et progressions par mouvement</span></button>`;
+  app.innerHTML = h;
+  app.querySelectorAll('.seance[data-id]').forEach(b => b.onclick = () => { choix = trouver(b.dataset.id); vue = 'apercu'; render(); scrollTo(0,0) });
+  const gm = $('#go-methode'); if(gm) gm.onclick = () => { vue = 'methode'; render(); scrollTo(0,0) };
+}
+function trouver(id){ for(const p of programmes) for(const s of p.seances) if(s.id === id) return {seance:s, source:p.source}; return null }
+
+function renderApercu(){
+  const {seance, source} = choix; let h = `<button class="btn" id="back">← Retour</button><h2>${esc(seance.nom)}</h2>`;
+  for(const b of seance.blocs){
+    h += `<div class="card"><b>${esc(b.nom)}</b>${b.tours ? ` <span class="mute">· ${b.tours} tours, ${b.repos_entre_series_s}s entre exercices</span>` : ''}<ul class="list">`;
+    for(const e of b.exercices){
+      let d = '';
+      if(e.type === 'emom') d = e.sous_series.map(s => `${s.series}×${s.reps} ${s.prise}`).join(', ') + ' · 1 série par minute';
+      else if(e.type === 'echelle') d = `échelle 1, 2, 3… jusqu'à l'échec · ${e.repos_s}s`;
+      else if(e.sous_series) d = `${e.series}× (${e.sous_series.map(s => s.reps + ' ' + s.prise).join(', ')}) · ${e.repos_s}s`;
+      else if(e.duree_cible_s) d = `${e.series}× ${e.duree_cible_s}s · repos ${e.repos_s}s`;
+      else if(b.type === 'circuit') d = `${e.reps} reps`;
+      else d = `${e.series}× ${String(e.reps).replace('max-1..2','max − 1 à 2')} · repos ${e.repos_s}s`;
+      const vid = e.video_t != null ? ` <a class="small" href="${esc(source.url)}&t=${e.video_t}s" target="_blank" rel="noopener">voir</a>` : '';
+      h += `<li><span>${esc(e.nom)}${e.deduit ? '<span class="tag">à vérifier</span>' : ''}${vid}</span><span class="mute" style="text-align:right">${esc(d)}</span></li>`;
+    }
+    h += `</ul></div>`;
+  }
+  h += `<p class="small mute">« À vérifier » : valeur déduite de la vidéo, pas affichée clairement.</p>
+  <button class="btn main big" id="go">Commencer</button>
+  <p class="small mute">Astuce : lance ta musique dans YouTube Music avant, puis reviens ici. L'écran reste allumé pendant la séance.</p>`;
+  app.innerHTML = h;
+  $('#back').onclick = () => { vue = 'seances'; render() };
+  $('#go').onclick = () => startRun(choix);
+}
+
+function renderMethode(){
+  const m = methode; let h = `<button class="btn" id="back">← Retour</button><h2>${esc(m.source.titre)}</h2><p class="small mute">D'après <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.auteur)}</a>.</p>`;
+  for(const e of m.etapes){
+    h += `<div class="card"><b>${esc(e.nom)}</b>`;
+    if(e.frequence) h += ` <span class="mute">· ${e.frequence.par_semaine[0] === e.frequence.par_semaine[1] ? e.frequence.par_semaine[0] : e.frequence.par_semaine.join(' à ')} fois/semaine</span>`;
+    if(e.progressions) h += `<ul class="list">` + e.progressions.map(p => `<li><span>${esc(p.fondamental)}${p.deduit ? '<span class="tag">à vérifier</span>' : ''}</span><span class="mute" style="text-align:right">${p.niveaux.map(esc).join(' → ')}</span></li>`).join('') + `</ul>`;
+    if(e.structure_seance) h += `<ul class="list">` + e.structure_seance.map(s => `<li><span>${esc(s)}</span></li>`).join('') + `</ul>`;
+    if(e.organisations) h += `<p class="mute small">Organisation : ${e.organisations.map(o => esc(o.replace(/_/g,' '))).join(' ou ')}</p>`;
+    if(e.a_completer) h += `<p class="small" style="color:var(--warn)">À compléter : ${esc(e.a_completer)}</p>`;
+    h += `</div>`;
+  }
+  app.innerHTML = h; $('#back').onclick = () => { vue = 'seances'; render() };
+}
+
+/* ---------- Séance en cours ---------- */
+function startRun(c){
+  audio(); garderEcran(true);
+  run = {nom:c.seance.nom, id:c.seance.id, steps:etapes(c.seance), i:0, phase:'work', log:[], records:[], debut:Date.now(), stepStart:Date.now(), chrono:null, restEnd:0, sel:null};
+  vue = 'run'; ['seances','histo','reglages'].forEach(n => $('#nav-' + n).classList.remove('on'));
+  annoncer(); renderRun(); ecouter();
+}
+function stepCur(){ return run.steps[run.i] }
+function annoncer(){
+  const s = stepCur(); if(!s) return;
+  const prev = run.steps[run.i-1];
+  let t = (!prev || prev.exo !== s.exo || prev.label !== s.label) ? nomComplet(s) + '. ' : '';
+  t += s.kind === 'time' ? `${D(s)} secondes.` : s.repsTxt ? s.repsTxt.replace('−','moins') + ' répétitions.' : `${R(s)} répétitions.`;
+  dire(t);
+}
+function valider(val, opts = {}){
+  if(!run || run.phase !== 'work') return;
+  const s = stepCur(); const now = Date.now();
+  if(s.kind === 'time'){
+    if(val == null) val = run.chrono ? Math.round((now - run.chrono)/1000) : D(s);
+  } else if(val == null) val = typeof s.reps === 'number' ? R(s) : null;
+  const k = cle(exoReel(s), s.label), u = s.kind === 'time' ? 's' : 'reps', avant = recordAvant(k, u);
+  if(avant != null && val != null && val > avant && s.kind !== 'emom'){ run.records.push({k, val, u}); setTimeout(() => { sons.cible(); dire('Nouveau record !') }, 300); toast(`Nouveau record : ${val} ${u === 's' ? 's' : 'reps'}`) }
+  run.log.push({kind:s.kind, exo:exoReel(s), base:s.exo, label:s.label || null, bloc:s.bloc, serie:s.serie, cible: s.kind === 'time' ? D(s) : R(s), valeur:val, unite: s.kind === 'time' ? 's' : 'reps', t:now});
+  run.chrono = null; run.sel = null; sons.valide();
+  if(opts.echec && s.kind === 'ladder'){ while(run.steps[run.i+1] && run.steps[run.i+1].ladder === s.ladder) run.i++ }
+  let rest = s.rest;
+  if(opts.echec && s.kind === 'ladder') rest = 60;
+  if(rest === 'emom') rest = Math.max(5, 60 - Math.round((now - run.stepStart)/1000));
+  if(run.i >= run.steps.length-1) return finir();
+  if(rest > 0){ run.phase = 'rest'; run.restEnd = now + rest*1000; run.restTotal = rest; sons.debutRepos(); stopEcoute() }
+  else suivant();
+  renderRun();
+}
+function suivant(){
+  run.i++; run.phase = 'work'; run.stepStart = Date.now(); run.chrono = null;
+  if(!stepCur()) return finir();
+  annoncer(); renderRun(); ecouter();
+}
+function passer(){ if(run.phase === 'rest') return suivant(); if(run.i >= run.steps.length-1) return finir(); suivant() }
+function annuler(){
+  const last = run.log.pop(); if(!last) return toast('Rien à annuler');
+  // revenir à l'étape de la dernière série validée
+  let j = run.i - (run.phase === 'rest' ? 0 : 1);
+  while(j > 0 && !(run.steps[j].exo === last.exo && run.steps[j].serie === last.serie && (run.steps[j].label || null) === last.label)) j--;
+  run.i = Math.max(0, j); run.phase = 'work'; run.stepStart = Date.now(); run.chrono = null; toast('Dernière série annulée'); renderRun(); ecouter();
+}
+function finir(){
+  stopEcoute(); garderEcran(false);
+  run.phase = 'fin'; run.fin = Date.now();
+  if(run.log.length){
+    const h = store.get('sh-histo', []);
+    h.push({id:run.id, nom:run.nom, debut:run.debut, fin:run.fin, series:run.log});
+    store.set('sh-histo', h);
+  }
+  bip(1175,.2,3,.08); dire('Séance terminée. Bravo !');
+  renderRun();
+}
+function stopRun(save){ if(!run) return; if(save) finir(); stopEcoute(); garderEcran(false); run = null }
+
+let tick = null;
+function renderRun(){
+  clearInterval(tick);
+  if(!run){ vue = 'seances'; return render() }
+  if(run.phase === 'fin') return renderFin();
+  const s = stepCur(), nxt = run.steps[run.i+1], rest = run.phase === 'rest';
+  const done = run.log.length, total = run.steps.filter(x => x.kind !== 'ladder').length + (run.steps.some(x => x.kind === 'ladder') ? 1 : 0);
+  let h = `<div id="run" class="${rest ? 'rest' : ''}">
+  <div class="row" style="justify-content:space-between"><span class="phase ${rest ? 'rest' : ''}">${rest ? 'Repos' : esc(s.bloc) + ' · ' + esc(serieTxt(s))}</span><span class="small mute" id="elapsed"></span></div>
+  <div class="bar"><i id="bar" style="width:${Math.min(100, done/total*100)}%"></i></div>`;
+  if(rest){
+    const show = nxt;
+    h += `<p class="target" id="cd">${fmt((run.restEnd - Date.now())/1000)}</p>
+    <div class="row"><button class="btn" id="m15">−15 s</button><button class="btn" id="p15">+15 s</button></div>
+    <div class="card"><span class="phase">Ensuite</span><p class="exo" style="font-size:26px">${esc(nomComplet(show))}</p><p class="mute">${esc(serieTxt(show))} · ${esc(cibleTxt(show))}${show.deduit ? '<span class="tag">à vérifier</span>' : ''}</p></div>
+    <button class="btn main big" id="skip">Passer le repos</button>`;
+  } else {
+    h += `<p class="exo">${esc(nomComplet(s))}${s.deduit ? '<span class="tag">à vérifier</span>' : ''}</p>`;
+    if(s.variantes) h += `<div class="row chips">${s.variantes.map(v => `<button class="chip ${exoReel(s) === v ? 'on' : ''}" data-var="${esc(v)}">${esc(v === s.exo ? 'Normales' : v.replace(s.exo + ' ', ''))}</button>`).join('')}</div>`;
+    if(s.kind === 'time'){
+      h += `<p class="target" id="chrono">${run.chrono ? fmt((Date.now()-run.chrono)/1000) : fmt(0)}<small> / ${fmt(D(s))}</small></p>
+      ${run.chrono ? `<button class="btn main big" id="ok">Fini (${'<span id="okv"></span>'})</button>` : `<button class="btn main big" id="startc">Lancer le chrono</button>`}`;
+    } else {
+      h += `<p class="target">${esc(s.repsTxt || R(s))}<small> reps${s.kind === 'emom' ? ' · EMOM' : ''}</small></p>`;
+      const def = typeof s.reps === 'number' ? R(s) : null;
+      const opts = []; const c = def || 8; for(let v = Math.max(0, c-5); opts.length < 12; v++) opts.push(v);
+      h += `<div class="keypad">${opts.map(v => `<button data-v="${v}" class="${(run.sel ?? def) === v ? 'sel' : ''}">${v}</button>`).join('')}</div>
+      <button class="btn main big" id="ok">Fini${(run.sel ?? def) != null ? ' : ' + (run.sel ?? def) : ''}</button>
+      ${s.kind === 'ladder' ? '<button class="btn big" id="echec" style="font-size:18px">J\'ai atteint l\'échec</button>' : ''}`;
+    }
+    h += `<div class="mic"><span class="dot" id="dot"></span><span id="mictxt">${settings.voix ? 'Micro en attente…' : 'Commande vocale désactivée'}</span></div>`;
+    if(s.notes) h += `<p class="notes">${esc(s.notes)}</p>`;
+    if(s.kind === 'emom') h += `<p class="notes">Une série par minute : le repos est le temps qui reste dans la minute.</p>`;
+    if(nxt) h += `<p class="next">Ensuite : ${esc(nomComplet(nxt))} · ${esc(cibleTxt(nxt))}</p>`;
+  }
+  h += `<div class="row"><button class="btn" id="undo">Annuler</button><button class="btn" id="pass">${rest ? 'Suivant' : 'Passer'}</button><button class="btn" id="stop">Terminer</button></div></div>`;
+  app.innerHTML = h;
+  const on = (id, f) => { const el = document.getElementById(id); if(el) el.onclick = f };
+  on('ok', () => valider(run.sel ?? null)); on('skip', suivant); on('pass', passer); on('undo', annuler);
+  on('echec', () => valider(run.sel ?? null, {echec:true}));
+  on('stop', () => { if(run.stopAsk){ finir() } else { run.stopAsk = true; toast('Touche encore « Terminer » pour finir la séance'); setTimeout(() => run && (run.stopAsk = false), 3000) } });
+  on('startc', demarrerChrono);
+  on('m15', () => { run.restEnd -= 15000 }); on('p15', () => { run.restEnd += 15000; run.restTotal += 15 });
+  app.querySelectorAll('.chip[data-var]').forEach(b => b.onclick = () => { choisirVariante(stepCur(), b.dataset.var); renderRun() });
+  app.querySelectorAll('.keypad button').forEach(b => b.onclick = () => { run.sel = +b.dataset.v; renderRun() });
+  majMic();
+  let lastSec = null;
+  const loop = () => {
+    if(!run) return;
+    const el = $('#elapsed'); if(el) el.textContent = fmt((Date.now()-run.debut)/1000);
+    if(run.phase === 'rest'){
+      const left = (run.restEnd - Date.now())/1000, sec = Math.ceil(left);
+      const cd = $('#cd'); if(cd) cd.textContent = fmt(left);
+      if(sec !== lastSec && sec <= 3 && sec >= 1) sons.tic();
+      lastSec = sec;
+      if(left <= 0){ sons.finRepos(); suivant() }
+    } else if(run.chrono){
+      const v = (Date.now()-run.chrono)/1000, c = $('#chrono'), o = $('#okv');
+      if(c) c.firstChild.textContent = fmt(v); if(o) o.textContent = fmt(v);
+      if(!run.cibleAtteinte && v >= D(stepCur())){ run.cibleAtteinte = true; sons.cible(); dire('Objectif atteint') }
+    }
+  };
+  loop(); tick = setInterval(loop, 250);
+}
+function demarrerChrono(){
+  if(!run || run.phase !== 'work' || stepCur().kind !== 'time' || run.chrono) return;
+  bip(880,.12,3,.5); setTimeout(() => { if(!run) return; run.chrono = Date.now(); run.cibleAtteinte = false; bip(1320,.3); renderRun() }, 1900);
+  toast('3, 2, 1…');
+}
+
+function propositions(log, r){
+  r = r ?? 6; const groupes = {}, out = [];
+  log.forEach(x => { if(x.kind === 'ladder' || x.kind === 'emom' || typeof x.cible !== 'number' || x.valeur == null) return; (groupes[cle(x.exo, x.label)] = groupes[cle(x.exo, x.label)] || []).push(x) });
+  for(const [k, xs] of Object.entries(groupes)){
+    const tol = xs[0].unite === 's' ? 5 : 1;
+    const reussi = xs.every(x => x.valeur >= x.cible), rate = xs.some(x => x.valeur < x.cible - tol);
+    let d = 0; if(reussi && r <= 7) d = 1; else if(rate || r >= 9) d = -1;
+    const avant = prog[k] || 0, apres = Math.max(-5, avant + d), x0 = xs[0];
+    const pas = x0.unite === 's' ? 5 : 1, cible = x0.cible + (apres - avant) * pas;
+    let bascule = null;
+    if(reussi && apres >= 3 && /genoux|surélev/.test(x0.exo) && VARIANTES[x0.base]) bascule = x0.base;
+    out.push({k, base:x0.base, d, apres, cible, unite:x0.unite, bascule});
+  }
+  return out;
+}
+function renderFin(){
+  const l = run.log, dur = (run.fin - run.debut)/1000;
+  const reps = l.filter(x => x.unite === 'reps').reduce((a, x) => a + (x.valeur || 0), 0);
+  const parExo = {};
+  l.forEach(x => { const k = cle(x.exo, x.label); (parExo[k] = parExo[k] || []).push(x.unite === 's' ? x.valeur + 's' : x.valeur) });
+  const props = propositions(l, run.ressenti);
+  const u = x => x.unite === 's' ? 's' : 'reps';
+  const pv = props.filter(p => p.d !== 0 || p.bascule);
+  app.innerHTML = `<h2>Séance terminée.</h2><p class="mute">${esc(run.nom)}</p>
+  <div class="row" style="margin:16px 0"><div class="card" style="flex:1;margin:0"><span class="phase">Durée</span><p class="target" style="font-size:44px">${fmt(dur)}</p></div><div class="card" style="flex:1;margin:0"><span class="phase">Répétitions</span><p class="target" style="font-size:44px">${reps}</p></div></div>
+  ${run.records.length ? `<div class="card" style="border:1px solid var(--warn)"><b style="color:var(--warn)">Nouveaux records</b><ul class="list">${run.records.map(r => `<li><span>${esc(r.k)}</span><b>${r.val} ${r.u === 's' ? 's' : 'reps'}</b></li>`).join('')}</ul></div>` : ''}
+  <div class="card"><b>C'était dur comment ?</b><p class="small mute">1 = facile, 10 = à fond. Ça ajuste ta prochaine séance.</p>
+  <div class="keypad" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[1,2,3,4,5,6,7,8,9,10].map(v => `<button data-r="${v}" class="${run.ressenti === v ? 'sel' : ''}">${v}</button>`).join('')}</div></div>
+  <div class="card"><b>La prochaine fois</b><ul class="list">${pv.length ? pv.map(p => `<li><span>${esc(p.k)}${p.bascule ? `<br><button class="chip on" data-bascule="${esc(p.base)}" data-from="${esc(p.k)}" style="margin-top:6px">Passer aux ${esc(p.base.toLowerCase())} normales</button>` : ''}</span><span style="text-align:right">${p.d > 0 ? '<b style="color:var(--ok)">' : p.d < 0 ? '<b style="color:var(--warn)">' : '<b>'}${p.cible} ${u(p)}</b><br><span class="small mute">${p.d > 0 ? 'objectif +1' : p.d < 0 ? 'on souffle un peu' : 'même objectif'}</span></span></li>`).join('') : '<li><span class="mute">Mêmes objectifs : continue comme ça.</span></li>'}</ul></div>
+  <div class="card"><ul class="list">${Object.entries(parExo).map(([k, v]) => `<li><span>${esc(k)}</span><span class="mute">${v.map(esc).join(' · ')}</span></li>`).join('') || '<li>Aucune série validée.</li>'}</ul></div>
+  <button class="btn main big" id="home">Enregistrer et revenir</button>`;
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { run.ressenti = +b.dataset.r; renderFin() });
+  app.querySelectorAll('[data-bascule]').forEach(b => b.onclick = () => { run.bascule = run.bascule || {}; run.bascule[b.dataset.bascule] = b.dataset.from; b.textContent = 'Noté : normales la prochaine fois'; b.disabled = true });
+  $('#home').onclick = () => {
+    // appliquer progression + ressenti
+    propositions(l, run.ressenti).forEach(p => { prog[p.k] = p.apres });
+    if(run.bascule) for(const base of Object.keys(run.bascule)){ variantes[base] = base; store.set('sh-var', variantes) }
+    store.set('sh-prog', prog);
+    const h = store.get('sh-histo', []), e = h.find(x => x.debut === run.debut); if(e){ e.ressenti = run.ressenti ?? null; store.set('sh-histo', h) }
+    run = null; vue = 'seances'; $('#nav-seances').classList.add('on'); render();
+  };
+}
+
+/* ---------- Commande vocale ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, ecoute = false, micEtat = 'off', micMsg = '';
+const NOMBRES = {zero:0,'zéro':0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,'dix-sept':17,'dix-huit':18,'dix-neuf':19,vingt:20,'vingt-cinq':25,trente:30,quarante:40,cinquante:50,soixante:60};
+function nombre(txt){
+  const m = txt.match(/\d+/); if(m) return +m[0];
+  const t = txt.toLowerCase().replace(/ et /g, '-');
+  let best = null;
+  for(const [w, v] of Object.entries(NOMBRES)) if(new RegExp('(^|[^a-zà-ü-])' + w + '($|[^a-zà-ü-])').test(t) && (best == null || w.length > best[0].length)) best = [w, v];
+  // "vingt-deux" etc.
+  const comp = t.match(/(vingt|trente|quarante|cinquante)[- ](un|deux|trois|quatre|cinq|six|sept|huit|neuf)/);
+  if(comp) return NOMBRES[comp[1]] + NOMBRES[comp[2]];
+  return best ? best[1] : null;
+}
+function commande(txt){
+  const t = txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  micMsg = '« ' + txt + ' »'; majMic();
+  if(!run) return;
+  if(run.phase === 'work'){
+    const s = stepCur();
+    if(s.kind === 'time' && !run.chrono && /\b(go|top|parti|lance|debut|demarre)/.test(t)) return demarrerChrono();
+    if(s.variantes){ if(/genou/.test(t)) choisirVariante(s, s.variantes.find(v => /genou/.test(v)) || s.exo); else if(/sureleve/.test(t)) choisirVariante(s, s.variantes.find(v => /surélev/.test(v)) || s.exo); else if(/normal|classique/.test(t)) choisirVariante(s, s.exo) }
+    if(/echec|j'en peux plus/.test(t) && s.kind === 'ladder') return valider(nombre(txt), {echec:true});
+    if(/\b(fini|finie|termine|fait|c'est bon|valide|ok|okay|stop)\b/.test(t)) return valider(nombre(txt));
+    if(/\b(passe|suivant)\b/.test(t)) return passer();
+  }
+}
+function ecouter(){
+  if(!settings.voix || !SR || !run || run.phase !== 'work') return majMic();
+  ecoute = true; if(rec) return;
+  try{
+    rec = new SR(); rec.lang = 'fr-FR'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onstart = () => { micEtat = 'live'; majMic() };
+    rec.onresult = e => { for(let i = e.resultIndex; i < e.results.length; i++) if(e.results[i].isFinal) commande(e.results[i][0].transcript.trim()) };
+    rec.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ ecoute = false; micEtat = 'refus'; majMic() } };
+    rec.onend = () => { rec = null; micEtat = 'off'; majMic(); if(ecoute && run && run.phase === 'work') setTimeout(ecouter, 250) };
+    rec.start();
+  }catch(e){ rec = null; micEtat = 'off' }
+}
+function stopEcoute(){ ecoute = false; if(rec){ try{ rec.abort() }catch(e){} rec = null } micEtat = 'off'; majMic() }
+function majMic(){
+  const d = $('#dot'), t = $('#mictxt'); if(!d || !t) return;
+  d.classList.toggle('live', micEtat === 'live');
+  if(!settings.voix) t.textContent = 'Commande vocale désactivée';
+  else if(!SR) t.textContent = 'Reconnaissance vocale non disponible ici (utilise Chrome)';
+  else if(micEtat === 'refus') t.textContent = 'Micro refusé : autorise-le dans les réglages du site';
+  else if(micEtat === 'live') t.textContent = micMsg ? 'Entendu : ' + micMsg : 'J\'écoute : dis « fini, 8 »';
+  else t.textContent = 'Micro en attente…';
+}
+
+/* ---------- Suivi ---------- */
+function lundi(d){ const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime() }
+function serieSemaines(h){
+  const sem = new Set(h.map(s => lundi(s.debut))); let w = lundi(Date.now()), n = 0;
+  if(!sem.has(w)) w -= 7*864e5;
+  while(sem.has(w)){ n++; const d = new Date(w); d.setDate(d.getDate() - 7); w = d.getTime() }
+  return n;
+}
+function calendrier(h, decal){
+  const ref = new Date(); ref.setDate(1); ref.setMonth(ref.getMonth() + decal);
+  const y = ref.getFullYear(), m = ref.getMonth(), nb = new Date(y, m+1, 0).getDate(), pad = (new Date(y, m, 1).getDay() + 6) % 7;
+  const faits = new Set(h.map(s => jour(new Date(s.debut)))), auj = jour();
+  let c = ['L','M','M','J','V','S','D'].map(d => `<span class="cal-h">${d}</span>`).join('') + '<span></span>'.repeat(pad);
+  for(let d = 1; d <= nb; d++){
+    const dt = new Date(y, m, d), k = jour(dt), prevu = settings.jours.includes(dt.getDay());
+    c += `<span class="cal-d${faits.has(k) ? ' fait' : prevu && k >= auj ? ' prevu' : ''}${k === auj ? ' auj' : ''}">${d}</span>`;
+  }
+  return `<div class="row" style="justify-content:space-between"><button class="chip" id="cal-p" aria-label="Mois précédent">‹</button><b>${esc(ref.toLocaleDateString('fr-FR', {month:'long', year:'numeric'}))}</b><button class="chip" id="cal-n" aria-label="Mois suivant">›</button></div><div class="cal">${c}</div>
+  <div class="legend"><span><i style="background:var(--acc);height:10px;width:10px;border-radius:50%"></i>Séance faite</span><span><i style="border:2px solid var(--mute);height:10px;width:10px;border-radius:50%;background:none"></i>Prévue</span></div>`;
+}
+let calDecal = 0;
+const jour = (d = new Date()) => d.toLocaleDateString('fr-CA');
+const dateFr = iso => new Date(iso + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+function courbe(svg, series, unit){
+  // series : [{pts:[{x,y}], color}], x = timestamp
+  const draw = () => {
+    const W = svg.clientWidth || 320, H = 180, L = 34, R = 10, T = 14, B = 22;
+    const all = series.flatMap(s => s.pts); if(!all.length){ svg.innerHTML = ''; return }
+    let x0 = Math.min(...all.map(p => p.x)), x1 = Math.max(...all.map(p => p.x)); if(x0 === x1){ x0 -= 864e5; x1 += 864e5 }
+    let y0 = Math.min(...all.map(p => p.y)), y1 = Math.max(...all.map(p => p.y));
+    const padY = Math.max((y1 - y0) * .15, unit === 'kg' ? 1 : 2); y0 = Math.max(0, y0 - padY); y1 += padY;
+    const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+    let g = '';
+    for(let i = 0; i <= 3; i++){ const v = y0 + (y1 - y0) * i / 3; g += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${unit === 'kg' ? Math.round(v*10)/10 : Math.round(v)}</text>` }
+    g += `<text x="${L}" y="${H-4}">${esc(new Date(x0).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}))}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(new Date(x1).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}))}</text>`;
+    for(const s of series){
+      if(!s.pts.length) continue;
+      g += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" points="${s.pts.map(p => X(p.x) + ',' + Y(p.y)).join(' ')}"/>`;
+      g += s.pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="${s.color}"/>`).join('');
+      const l = s.pts[s.pts.length-1]; g += `<text x="${Math.min(X(l.x), W-R-4)}" y="${Y(l.y)-8}" text-anchor="end" style="fill:${s.color};font-weight:700">${l.y}</text>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+  };
+  draw(); courbe.obs = courbe.obs || new ResizeObserver(es => es.forEach(e => e.target._draw && e.target._draw())); svg._draw = draw; courbe.obs.observe(svg);
+}
+function nomsConnus(){
+  const n = new Set();
+  programmes.forEach(p => p.seances.forEach(s => s.blocs.forEach(b => b.exercices.forEach(e => { (VARIANTES[e.nom] || [e.nom]).forEach(v => n.add(v)) }))));
+  methode && methode.etapes.forEach(e => (e.progressions || []).forEach(p => p.niveaux.forEach(v => n.add(v.replace(/ \(.*\)$/, '')))));
+  return [...n].sort((a, b) => a.localeCompare(b, 'fr'));
+}
+function renderHisto(){
+  const h = store.get('sh-histo', []), poids = store.get('sh-poids', []).sort((a, b) => a.d < b.d ? -1 : 1);
+  const semaine = h.filter(s => Date.now() - s.debut < 7*864e5).length;
+  const lastP = poids[poids.length-1], diff = poids.length > 1 ? Math.round((lastP.kg - poids[0].kg)*10)/10 : null;
+  const depuis = lastP ? Math.floor((new Date(jour()) - new Date(lastP.d)) / 864e5) : null;
+  let html = `<h2>Suivi</h2>
+  <div class="row"><div class="card" style="flex:1;margin:4px 0"><span class="phase">Séances</span><p class="target" style="font-size:40px">${h.length}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Ces 7 jours</span><p class="target" style="font-size:40px">${semaine}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Semaines d'affilée</span><p class="target" style="font-size:40px">${serieSemaines(h)}</p></div></div>
+  <div class="card">${calendrier(h, calDecal)}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Poids</b>${lastP ? `<span class="mute">${esc(lastP.kg)} kg${diff != null ? ` · ${diff > 0 ? '+' : ''}${diff} kg depuis le début` : ''}</span>` : ''}</div>
+  ${depuis != null && depuis >= 7 ? `<p class="small" style="color:var(--warn)">Dernière pesée il y a ${depuis} jours : c'est le moment d'en ajouter une.</p>` : ''}
+  ${poids.length ? '<svg class="courbe" id="c-poids"></svg>' : '<p class="mute small">Entre ta première pesée, puis une par semaine (même jour, le matin à jeun, c\'est l\'idéal).</p>'}
+  <form id="f-poids" class="row" style="margin-top:10px"><input class="f" id="kg" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="kg" required style="flex:1 1 40%"><input class="f" id="kgd" type="date" value="${jour()}" style="flex:1 1 40%"><button class="btn main" style="flex:1 1 100%">Ajouter la pesée</button></form>
+  ${poids.length ? `<details style="margin-top:8px"><summary class="small mute">Toutes les pesées (${poids.length})</summary><ul class="list">${poids.slice().reverse().map(p => `<li><span>${esc(dateFr(p.d))}</span><span>${esc(p.kg)} kg <button class="chip" data-delp="${esc(p.d)}">Suppr.</button></span></li>`).join('')}</ul></details>` : ''}
+  </div>`;
+  // mensurations
+  const MES = [['taille','Taille'],['poitrine','Poitrine'],['bras','Bras'],['cuisse','Cuisse']];
+  const mens = store.get('sh-mens', []).sort((a, b) => a.d < b.d ? -1 : 1);
+  let mSel = store.get('sh-mes', 'taille'); const mPts = mens.filter(x => x[mSel] != null);
+  html += `<div class="card"><b>Mensurations</b>
+  ${mens.length ? `<div class="row chips" style="margin-top:8px">${MES.map(([k, n]) => `<button class="chip ${k === mSel ? 'on' : ''}" data-mes="${k}">${n}</button>`).join('')}</div>
+  ${mPts.length ? `<svg class="courbe" id="c-mens"></svg><p class="small mute">${mPts.length > 1 ? `${Math.round((mPts[mPts.length-1][mSel] - mPts[0][mSel])*10)/10 > 0 ? '+' : ''}${Math.round((mPts[mPts.length-1][mSel] - mPts[0][mSel])*10)/10} cm depuis le ${esc(dateFr(mPts[0].d))}` : 'Une seule mesure pour l\'instant.'}</p>` : '<p class="small mute">Pas encore de mesure pour celle-ci.</p>'}` : '<p class="small mute">En centimètres, une fois par mois suffit. Remplis seulement ce que tu veux suivre.</p>'}
+  <form id="f-mens" class="row" style="margin-top:10px">${MES.map(([k, n]) => `<input class="f" id="m-${k}" type="number" inputmode="decimal" step="0.5" min="10" max="250" placeholder="${n} (cm)" style="flex:1 1 40%">`).join('')}<input class="f" id="m-d" type="date" value="${jour()}" style="flex:1 1 40%"><button class="btn main" style="flex:1 1 40%">Ajouter</button></form></div>`;
+  // exercices : une courbe par exercice + variante + prise
+  const cle = x => x.exo + (x.label ? ' · ' + x.label : '');
+  const keys = [...new Set(h.flatMap(s => s.series.map(cle)))].sort((a, b) => a.localeCompare(b, 'fr'));
+  html += `<div class="card"><b>Exercices</b>`;
+  if(keys.length){
+    let sel = store.get('sh-exo', keys[0]); if(!keys.includes(sel)) sel = keys[0];
+    const pts = h.map(s => { const xs = s.series.filter(x => cle(x) === sel); if(!xs.length) return null; return {x:s.debut, tot:xs.reduce((a, x) => a + (x.valeur || 0), 0), best:Math.max(...xs.map(x => x.valeur || 0)), u:xs[0].unite} }).filter(Boolean);
+    const u = pts[0].u === 's' ? 'secondes' : 'répétitions';
+    html += `<select id="exo" style="margin-top:8px" aria-label="Exercice">${keys.map(k => `<option ${k === sel ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+    <svg class="courbe" id="c-exo"></svg>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Meilleure série (${u})</span><span><i style="background:var(--ok)"></i>Total de la séance</span></div>
+    <p class="small mute">Record : ${Math.max(...pts.map(p => p.best))} ${u} en une série.</p>`;
+    html += `<script type="application/json" id="d-exo">${JSON.stringify(pts).replace(/</g, '\\u003c')}<\/script>`;
+  } else html += `<p class="mute small">Les courbes apparaissent après ta première séance. Chaque variante a sa propre courbe (pompes à genoux et pompes classiques séparées).</p>`;
+  html += `<h3 style="margin-top:18px">Ajouter une série hors programme</h3>
+  <form id="f-libre" class="row"><input class="f" id="l-exo" list="l-noms" placeholder="Exercice (ex. Pompes à genoux)" required style="flex:1 1 100%"><datalist id="l-noms">${nomsConnus().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  <input class="f" id="l-val" type="number" inputmode="numeric" min="0" placeholder="Reps" required><select id="l-u" style="flex:1;width:auto"><option value="reps">reps</option><option value="s">secondes</option></select><button class="btn main">Ajouter</button></form></div>
+  <h3>Historique</h3>`;
+  html += h.length ? h.slice().reverse().map(s => {
+    const reps = s.series.filter(x => x.unite === 'reps').reduce((a, x) => a + (x.valeur || 0), 0);
+    return `<div class="card"><b>${esc(s.nom)}</b><p class="mute small">${esc(today(new Date(s.debut)))}${s.libre ? '' : ' · ' + fmt((s.fin - s.debut)/1000)} · ${s.series.length} séries · ${reps} reps${s.ressenti ? ' · ressenti ' + s.ressenti + '/10' : ''}</p></div>`;
+  }).join('') : '<p class="mute">Aucune séance enregistrée pour l\'instant.</p>';
+  app.innerHTML = html + importExport();
+  if(poids.length) courbe($('#c-poids'), [{color:'var(--acc)', pts:poids.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p.kg}))}], 'kg');
+  const d = $('#d-exo'); if(d){ const pts = JSON.parse(d.textContent); courbe($('#c-exo'), [{color:'var(--ok)', pts:pts.map(p => ({x:p.x, y:p.tot}))}, {color:'var(--acc)', pts:pts.map(p => ({x:p.x, y:p.best}))}]) }
+  if(mens.length && mPts.length) courbe($('#c-mens'), [{color:'var(--acc)', pts:mPts.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p[mSel]}))}], 'kg');
+  app.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => { store.set('sh-mes', b.dataset.mes); renderHisto() });
+  $('#f-mens').onsubmit = e => { e.preventDefault(); const dd = $('#m-d').value || jour(), rec = {d:dd}; let ok = false;
+    MES.forEach(([k]) => { const v = parseFloat($('#m-' + k).value); if(v > 0){ rec[k] = Math.round(v*10)/10; ok = true } });
+    if(!ok) return toast('Entre au moins une mesure');
+    const all = store.get('sh-mens', []), ex = all.find(x => x.d === dd); if(ex) Object.assign(ex, rec); else all.push(rec);
+    store.set('sh-mens', all); toast('Mesures enregistrées'); renderHisto() };
+  $('#cal-p').onclick = () => { calDecal--; renderHisto() }; $('#cal-n').onclick = () => { calDecal++; renderHisto() };
+  const ex = $('#exo'); if(ex) ex.onchange = e => { store.set('sh-exo', e.target.value); renderHisto() };
+  $('#f-poids').onsubmit = e => { e.preventDefault(); const kg = Math.round(parseFloat($('#kg').value.replace(',', '.'))*10)/10, dd = $('#kgd').value || jour(); if(!(kg > 0)) return;
+    const p = store.get('sh-poids', []).filter(x => x.d !== dd); p.push({d:dd, kg}); store.set('sh-poids', p); toast('Pesée enregistrée'); renderHisto() };
+  app.querySelectorAll('[data-delp]').forEach(b => b.onclick = () => { if(b.dataset.ok){ store.set('sh-poids', store.get('sh-poids', []).filter(x => x.d !== b.dataset.delp)); renderHisto() } else { b.dataset.ok = 1; b.textContent = 'Sûr ?' } });
+  $('#l-u').onchange = e => $('#l-val').placeholder = e.target.value === 's' ? 'Secondes' : 'Reps';
+  $('#f-libre').onsubmit = e => { e.preventDefault(); const exo = $('#l-exo').value.trim(), val = +$('#l-val').value; if(!exo) return;
+    const hh = store.get('sh-histo', []), now = Date.now(); let s = hh.find(x => x.libre && jour(new Date(x.debut)) === jour());
+    if(!s){ s = {id:'libre', nom:'Séries hors programme', libre:true, debut:now, fin:now, series:[]}; hh.push(s) }
+    s.series.push({exo, label:null, serie:s.series.filter(x => x.exo === exo).length + 1, cible:null, valeur:val, unite:$('#l-u').value, t:now}); s.fin = now;
+    store.set('sh-histo', hh); store.set('sh-exo', exo); toast('Série ajoutée'); renderHisto() };
+  bindIE();
+}
+function importExport(){ return `<h3>Sauvegarde</h3><p class="small mute">Tes données restent sur ce téléphone. Exporte-les de temps en temps (fichier à garder dans Google Drive par exemple) : séances, poids, mensurations, progression. Pour les récupérer sur un nouveau téléphone, utilise Importer.</p><div class="row"><button class="btn" id="exp">Exporter</button><label class="btn" for="imp">Importer</label><input type="file" id="imp" accept="application/json" hidden></div>` }
+function bindIE(){
+  $('#exp').onclick = () => {
+    const blob = new Blob([JSON.stringify({version:2, exporte:new Date().toISOString(), histo:store.get('sh-histo', []), poids:store.get('sh-poids', []), mensurations:store.get('sh-mens', []), progression:store.get('sh-prog', {}), variantes:store.get('sh-var', {}), reglages:settings}, null, 1)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sport-heca-' + new Date().toLocaleDateString('fr-CA') + '.json'; a.click();
+  };
+  $('#imp').onchange = async e => {
+    try{ const d = JSON.parse(await e.target.files[0].text()); if(!Array.isArray(d.histo)) throw 0;
+      const cur = store.get('sh-histo', []), seen = new Set(cur.map(s => s.debut));
+      d.histo.forEach(s => { if(!seen.has(s.debut)) cur.push(s) }); cur.sort((a, b) => a.debut - b.debut); store.set('sh-histo', cur);
+      if(Array.isArray(d.mensurations)){ const m = store.get('sh-mens', []), md = new Set(m.map(x => x.d)); d.mensurations.forEach(x => { if(!md.has(x.d)) m.push(x) }); store.set('sh-mens', m) }
+      if(d.progression && typeof d.progression === 'object'){ prog = Object.assign({}, d.progression, prog); store.set('sh-prog', prog) }
+      if(d.variantes && typeof d.variantes === 'object'){ variantes = Object.assign({}, d.variantes, variantes); store.set('sh-var', variantes) }
+      if(Array.isArray(d.poids)){ const p = store.get('sh-poids', []), pd = new Set(p.map(x => x.d)); d.poids.forEach(x => { if(!pd.has(x.d)) p.push(x) }); store.set('sh-poids', p) } toast('Import réussi'); renderHisto();
+    }catch(err){ toast('Fichier non reconnu') }
+  };
+}
+
+/* ---------- Réglages ---------- */
+function renderReglages(){
+  app.innerHTML = `<h2>Réglages</h2><div class="card">
+  <label class="sw">Commande vocale (« fini, 8 »)<input type="checkbox" id="s-voix" ${settings.voix ? 'checked' : ''}></label>
+  <label class="sw">Annonces parlées (exercice suivant)<input type="checkbox" id="s-annonces" ${settings.annonces ? 'checked' : ''}></label>
+  <label class="sw">Bips de repos<input type="checkbox" id="s-bips" ${settings.bips ? 'checked' : ''}></label>
+  <label class="sw" style="border:0">Volume des bips<input type="range" id="s-vol" min="0.1" max="1" step="0.1" value="${settings.volume}" style="width:50%;height:auto"></label>
+  </div>
+  <h3>Jours d'entraînement et rappels</h3>
+  <div class="card"><div class="row chips">${['L','M','M','J','V','S','D'].map((n, i) => { const d = (i + 1) % 7; return `<button class="chip ${settings.jours.includes(d) ? 'on' : ''}" data-jour="${d}" aria-label="jour ${d}">${n}</button>` }).join('')}</div>
+  <label class="sw" style="border:0;margin-top:8px">Heure de la séance<input class="f" type="time" id="s-heure" value="${esc(settings.heure)}" style="flex:0 0 130px;width:130px"></label>
+  <p class="small mute">L'appli ne peut pas t'envoyer de notification quand elle est fermée. Le plus fiable : ajouter un rappel récurrent dans ton agenda Google, qui sonnera sur ton téléphone.</p>
+  <div class="row"><a class="btn main" id="gcal" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" id="ics">Fichier agenda (.ics)</button></div></div>
+  <div class="row"><button class="btn" id="t-bip">Tester les bips</button><button class="btn" id="t-voix">Tester le micro</button></div>
+  <p class="mic"><span class="dot" id="dot"></span><span id="mictxt"></span></p>
+  <h3>Comment ça marche</h3>
+  <div class="card"><ul class="list">
+  <li><span>Pendant une série, le micro écoute. Dis « fini » suivi du nombre : « fini, 8 », « terminé 12 ». Juste « fini » valide l'objectif.</span></li>
+  <li><span>Pendant le repos, le micro est coupé : ta musique repasse en stéréo dans les écouteurs Bluetooth.</span></li>
+  <li><span>Suspension : dis « go » pour lancer le chrono, « fini » pour l'arrêter.</span></li>
+  <li><span>Échelle : dis « échec » quand tu ne peux plus.</span></li>
+  <li><span>Pompes : choisis « à genoux » ou « normales » sur l'écran (ou dis « fini, 10, à genoux »). Chaque variante a sa courbe dans Suivi.</span></li>
+  <li><span>Les gros boutons marchent toujours si la voix ne passe pas.</span></li>
+  <li><span>Progression : si tu réussis toutes les séries sans trop forcer (ressenti 7 ou moins), l'objectif monte d'une répétition (ou 5 secondes) la fois suivante. Si c'est trop dur, il redescend. Après 3 paliers réussis à genoux, l'appli te propose les pompes normales.</span></li>
+  </ul></div>
+  <p class="small mute">Programmes : Brieuc Le Dantec (YouTube). Appli perso, données stockées sur ce téléphone uniquement.</p>`;
+  const save = () => store.set('sh-settings', settings);
+  ['voix','annonces','bips'].forEach(k => $('#s-' + k).onchange = e => { settings[k] = e.target.checked; save() });
+  $('#s-vol').oninput = e => { settings.volume = +e.target.value; save() };
+  const JOURS = ['SU','MO','TU','WE','TH','FR','SA'];
+  const prochain = () => { const n = new Date(); for(let i = 0; i < 8; i++){ const d = new Date(n); d.setDate(n.getDate() + i); if(settings.jours.includes(d.getDay())) return d } return n };
+  const stamp = (d, hm, plus = 0) => { const [hh, mm] = hm.split(':').map(Number); const x = new Date(d); x.setHours(hh, mm + plus, 0, 0); const p = v => String(v).padStart(2, '0'); return `${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00` };
+  const rrule = () => 'RRULE:FREQ=WEEKLY;BYDAY=' + settings.jours.slice().sort().map(d => JOURS[d]).join(',');
+  const majGcal = () => { const a = $('#gcal'); if(!settings.jours.length){ a.removeAttribute('href'); return } const d = prochain(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Séance de sport') + '&dates=' + stamp(d, settings.heure) + '/' + stamp(d, settings.heure, 45) + '&recur=' + encodeURIComponent(rrule()) + '&ctz=' + encodeURIComponent(tz) + '&details=' + encodeURIComponent('Ouvre Sport Heca et lance ta séance.') };
+  majGcal();
+  app.querySelectorAll('[data-jour]').forEach(b => b.onclick = () => { const d = +b.dataset.jour; settings.jours = settings.jours.includes(d) ? settings.jours.filter(x => x !== d) : [...settings.jours, d]; save(); b.classList.toggle('on'); majGcal() });
+  $('#s-heure').onchange = e => { settings.heure = e.target.value || '18:30'; save(); majGcal() };
+  $('#ics').onclick = () => { if(!settings.jours.length) return toast('Choisis au moins un jour'); const d = prochain();
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sport Heca//FR','BEGIN:VEVENT','UID:sport-heca-' + Date.now() + '@local','DTSTAMP:' + stamp(new Date(), '00:00'),'DTSTART:' + stamp(d, settings.heure),'DTEND:' + stamp(d, settings.heure, 45), rrule(),'SUMMARY:Séance de sport','DESCRIPTION:Ouvre Sport Heca et lance ta séance.','BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Séance de sport dans 15 min','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'rappels-sport.ics'; a.click() };
+  $('#t-bip').onclick = () => { audio(); sons.debutRepos(); setTimeout(sons.finRepos, 800) };
+  $('#t-voix').onclick = () => {
+    const d = $('#dot'), t = $('#mictxt');
+    if(!SR){ t.textContent = 'Reconnaissance vocale non disponible (utilise Chrome)'; return }
+    const r = new SR(); r.lang = 'fr-FR'; r.interimResults = false;
+    r.onstart = () => { d.classList.add('live'); t.textContent = 'Dis « fini, 8 »…' };
+    r.onresult = e => { const txt = e.results[0][0].transcript; t.textContent = `Entendu « ${txt} » → ${nombre(txt) ?? 'pas de nombre'}` };
+    r.onerror = e => { t.textContent = 'Erreur micro : ' + e.error };
+    r.onend = () => d.classList.remove('live');
+    try{ r.start() }catch(e){}
+  };
+}
+
+/* ---------- Démarrage ---------- */
+async function charger(){
+  try{
+    const [a, b] = await Promise.all(['programmes/tractions-brieuc-le-dantec.json', 'programmes/callisthenie-debuter-brieuc-le-dantec.json'].map(u => fetch(u).then(r => r.json())));
+    programmes = [a]; methode = b;
+  }catch(e){ app.innerHTML = '<p>Impossible de charger les programmes.</p>'; return }
+  render();
+}
+charger();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

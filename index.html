@@ -14,12 +14,32 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header h1{font-size:18px;white-space:nowrap;margin:0;flex:1;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:15px;white-space:nowrap;margin:0;flex:1;color:var(--mute);font-weight:700}
 nav{display:flex;gap:6px}
 nav button{background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 11px;font:inherit;font-size:14px;min-height:40px}
 nav button.on{color:var(--ink);border-color:var(--ink)}
-main{max-width:720px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 32px)}
+main{max-width:720px;margin:0 auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 96px)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mute);font:600 12px/1.2 system-ui,sans-serif;padding:6px 0;min-height:52px;border-radius:12px}
+#tabs svg{width:24px;height:24px;fill:currentColor}
+#tabs button.on{color:var(--ink)}#tabs button.on svg{fill:var(--acc)}
+#tabs button:focus-visible{outline:3px solid var(--warn)}
+body.running #tabs{display:none}body.running main{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.hero{background:var(--acc);color:#fff;border-radius:20px;padding:20px;margin:8px 0 14px;position:relative;overflow:hidden}
+.hero h2{font-size:32px;margin:4px 0 6px;color:#fff}
+.hero p{color:rgba(255,255,255,.88)}
+.hero .btn{background:#fff;color:#16191c;border-color:#fff;width:100%;min-height:60px;font-size:19px;margin-top:14px}
+.hero svg.deco{position:absolute;right:-18px;top:-10px;width:150px;height:150px;opacity:.16;fill:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--panel);border-radius:14px;padding:12px}
+.stats b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);min-height:128px}
+.tile svg{width:30px;height:30px;fill:var(--acc)}
+.tile b{font-size:17px}.tile span{font-size:13px;color:var(--mute);line-height:1.35}
+.tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
 h2{font-size:28px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}
 h3{font-size:17px;margin:20px 0 8px}
 p{margin:6px 0}
@@ -83,14 +103,16 @@ a{color:var(--ink)}
 </head>
 <body>
 <header>
-  <h1>Sport Heca</h1>
-  <nav>
-    <button id="nav-seances" class="on">Séances</button>
-    <button id="nav-histo">Suivi</button>
-    <button id="nav-reglages">Réglages</button>
-  </nav>
+  <h1 id="titre">Sport Heca</h1>
 </header>
 <main id="app"><p class="mute">Chargement…</p></main>
+<nav id="tabs">
+  <button id="nav-accueil" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button id="nav-seances"><svg viewBox="0 0 24 24"><path d="M2 10h2v4H2zM20 10h2v4h-2zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z"/></svg>Séances</button>
+  <button id="nav-progres"><svg viewBox="0 0 24 24"><path d="M3 20h18v1.5H3zM4 17l5-6 4 3 6-8 1.6 1.2-7.2 9.6-4-3-4.2 5z"/></svg>Progrès</button>
+  <button id="nav-corps"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm7 3a5 5 0 0 0-4.9 4h3.1l2.5-2.6 1.1 1L11.9 11H16.9A5 5 0 0 0 12 7z"/></svg>Corps</button>
+  <button id="nav-reglages"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 2.2v2.6l-2.3.6-.6 1.4 1.2 2.1-1.8 1.8-2.1-1.2-1.4.6-.6 2.4h-2.6l-.6-2.4-1.4-.6-2.1 1.2-1.8-1.8 1.2-2.1-.6-1.4L3 13.3v-2.6l2.3-.6.6-1.4-1.2-2.1 1.8-1.8 2.1 1.2 1.4-.6.6-2.4h2.6l.6 2.4 1.4.6 2.1-1.2 1.8 1.8-1.2 2.1.6 1.4z"/></svg>Réglages</button>
+</nav>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -208,39 +230,88 @@ function nomComplet(s){ return exoReel(s) + (s.label ? ' · ' + s.label : '') }
 function choisirVariante(s, v){ variantes[s.exo] = v; store.set('sh-var', variantes) }
 
 /* ---------- Navigation ---------- */
-let vue = 'seances', run = null;
+let vue = 'accueil', run = null;
+const ONGLETS = ['accueil','seances','progres','corps','reglages'];
+function setNav(v){ ONGLETS.forEach(n => $('#nav-' + n).classList.toggle('on', n === v || (n === 'seances' && (v === 'apercu' || v === 'methode')))) }
+function aller(v){ vue = v; setNav(v); render(); scrollTo(0, 0) }
 function nav(v){
   if(run && run.phase !== 'fin' && v !== 'run'){ if(!confirmInline(v)) return }
-  vue = v;
-  ['seances','histo','reglages'].forEach(n => $('#nav-' + n).classList.toggle('on', n === v));
-  render();
+  aller(v);
 }
 let quitPending = null;
 function confirmInline(v){
   if(quitPending === v){ quitPending = null; stopRun(false); return true }
   quitPending = v; toast('Séance en cours : touche encore pour quitter'); setTimeout(() => quitPending = null, 3000); return false;
 }
-$('#nav-seances').onclick = () => nav('seances');
-$('#nav-histo').onclick = () => nav('histo');
-$('#nav-reglages').onclick = () => nav('reglages');
+ONGLETS.forEach(n => $('#nav-' + n).onclick = () => nav(n));
 
+const TITRES = {accueil:'Sport Heca', seances:'Séances', apercu:'Séances', methode:'Séances', progres:'Progrès', corps:'Corps', reglages:'Réglages', run:'Séance en cours'};
 function render(){
+  document.body.classList.toggle('running', vue === 'run');
+  $('#titre').textContent = TITRES[vue] || 'Sport Heca';
   if(vue === 'run') return renderRun();
-  if(vue === 'histo') return renderHisto();
+  if(vue === 'accueil') return renderAccueil();
+  if(vue === 'progres' || vue === 'corps') return renderHisto();
   if(vue === 'reglages') return renderReglages();
   if(vue === 'apercu') return renderApercu();
   if(vue === 'methode') return renderMethode();
   renderSeances();
 }
 
+/* ---------- Accueil ---------- */
+const ICO = {
+  seances:'<svg viewBox="0 0 24 24"><path d="M2 10h2v4H2zM20 10h2v4h-2zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z"/></svg>',
+  progres:'<svg viewBox="0 0 24 24"><path d="M3 20h18v1.5H3zM4 17l5-6 4 3 6-8 1.6 1.2-7.2 9.6-4-3-4.2 5z"/></svg>',
+  corps:'<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm7 3a5 5 0 0 0-4.9 4h3.1l2.5-2.6 1.1 1L11.9 11H16.9A5 5 0 0 0 12 7z"/></svg>',
+  methode:'<svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>',
+  reglages:'<svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 2.2v2.6l-2.3.6-.6 1.4 1.2 2.1-1.8 1.8-2.1-1.2-1.4.6-.6 2.4h-2.6l-.6-2.4-1.4-.6-2.1 1.2-1.8-1.8 1.2-2.1-.6-1.4L3 13.3v-2.6l2.3-.6.6-1.4-1.2-2.1 1.8-1.8 2.1 1.2 1.4-.6.6-2.4h2.6l.6 2.4 1.4.6 2.1-1.2 1.8 1.8-1.2 2.1.6 1.4z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v17H4V4h3zm-1 7v10h12V9z"/></svg>'
+};
+function seanceConseillee(histo){
+  const last = histo.filter(x => !x.libre).pop();
+  return (last && trouver(last.id)) || (programmes[0] && {seance:programmes[0].seances[0], source:programmes[0].source});
+}
+function prochainJour(){
+  const noms = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  for(let i = 1; i < 8; i++){ const d = new Date(); d.setDate(d.getDate() + i); if(settings.jours.includes(d.getDay())) return i === 1 ? 'demain' : noms[d.getDay()] }
+  return null;
+}
+function renderAccueil(){
+  const histo = store.get('sh-histo', []), poids = store.get('sh-poids', []).sort((a, b) => a.d < b.d ? -1 : 1);
+  const auj = new Date().getDay(), faitAuj = histo.some(x => !x.libre && jour(new Date(x.debut)) === jour()), st = serieSemaines(histo);
+  const prevu = settings.jours.includes(auj), c = seanceConseillee(histo), pj = prochainJour();
+  const debutMois = new Date(); debutMois.setDate(1); debutMois.setHours(0,0,0,0);
+  const mois = histo.filter(x => !x.libre && x.debut >= debutMois.getTime()).length;
+  const lastP = poids[poids.length-1], depuisP = lastP ? Math.floor((new Date(jour()) - new Date(lastP.d)) / 864e5) : null;
+  const dateTxt = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+  let titre, sous;
+  if(faitAuj){ titre = 'Séance faite, bien joué.'; sous = pj ? `Prochaine séance ${pj}.` : 'Profite de ta récupération.' }
+  else if(prevu){ titre = 'C\'est jour de séance.'; sous = `Prévue à ${settings.heure}.` + (st ? ` Garde ta série de ${st} semaine${st > 1 ? 's' : ''}.` : '') }
+  else { titre = histo.length ? 'Jour de repos.' : 'On s\'y remet.'; sous = histo.length ? (pj ? `Prochaine séance ${pj}. Tu peux quand même t'entraîner.` : 'Tu peux quand même t\'entraîner.') : 'Lance ta première séance, l\'appli te guide série par série.' }
+  let h = `<section class="hero">${ICO.seances.replace('<svg', '<svg class="deco"')}
+    <p class="small">${esc(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1))}</p><h2>${esc(titre)}</h2><p>${esc(sous)}</p>
+    ${c ? `<button class="btn" id="go-conseil">${faitAuj ? 'Refaire' : 'Lancer'} : ${esc(c.seance.nom.replace(/^Circuit \d+ : /, ''))}</button>` : ''}
+  </section>
+  <div class="stats"><div><b>${st}</b><span>semaine${st > 1 ? 's' : ''} d'affilée</span></div><div><b>${mois}</b><span>séance${mois > 1 ? 's' : ''} ce mois</span></div><div><b>${lastP ? esc(lastP.kg) : '–'}</b><span>${lastP ? 'kg' : 'poids'}</span></div></div>
+  ${depuisP == null || depuisP >= 7 ? `<button class="tile wide" id="t-pesee" style="margin-bottom:10px;border-color:var(--warn)">${ICO.corps}<span><b style="color:var(--ink);display:block">${lastP ? 'C\'est l\'heure de la pesée' : 'Ajoute ta première pesée'}</b>${lastP ? `Dernière il y a ${depuisP} jours` : 'Pour suivre ta courbe de poids'}</span></button>` : ''}
+  <div class="tiles">
+    <button class="tile" data-go="seances">${ICO.seances}<b>Séances</b><span>Programmes de tractions, aperçu et lancement</span></button>
+    <button class="tile" data-go="progres">${ICO.progres}<b>Progrès</b><span>Courbes, records, calendrier et bilan du mois</span></button>
+    <button class="tile" data-go="corps">${ICO.corps}<b>Corps</b><span>Poids et mensurations</span></button>
+    <button class="tile" data-go="methode">${ICO.methode}<b>Méthode</b><span>Débuter en callisthénie, étapes et progressions</span></button>
+    <button class="tile wide" data-go="reglages">${ICO.cal}<span><b style="color:var(--ink);display:block">Jours d'entraînement et rappels</b>Voix, bips, rappels Google Agenda</span></button>
+  </div>`;
+  app.innerHTML = h;
+  const g = $('#go-conseil'); if(g) g.onclick = () => { choix = c; aller('apercu') };
+  const tp = $('#t-pesee'); if(tp) tp.onclick = () => aller('corps');
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => aller(b.dataset.go));
+}
+
 /* ---------- Liste des séances ---------- */
 let choix = null;
 function renderSeances(){
   const histo = store.get('sh-histo', []);
-  let h = `<h2>On s'y remet.</h2><p class="mute">Choisis une séance. Pendant l'effort, dis « fini » puis ton nombre de répétitions (ex. « fini, 8 ») : le repos démarre tout seul.</p>`;
-  const auj = new Date().getDay(), faitAuj = histo.some(x => !x.libre && jour(new Date(x.debut)) === jour()), st = serieSemaines(histo);
-  if(settings.jours.includes(auj) && !faitAuj) h += `<div class="card" style="border:1px solid var(--acc)"><b>C'est jour d'entraînement.</b><p class="small mute">Prévu à ${esc(settings.heure)}.${st ? ` Ne casse pas ta série de ${st} semaine${st > 1 ? 's' : ''} !` : ''}</p></div>`;
-  else if(faitAuj) h += `<div class="card"><b>Séance faite aujourd'hui. Bien joué.</b>${st ? `<p class="small mute">Série en cours : ${st} semaine${st > 1 ? 's' : ''} d'affilée.</p>` : ''}</div>`;
+  let h = `<h2>Choisis ta séance</h2><p class="mute"> Pendant l'effort, dis « fini » puis ton nombre de répétitions (ex. « fini, 8 ») : le repos démarre tout seul.</p>`;
   if(histo.length){ const d = histo[histo.length-1]; h += `<p class="small mute">Dernière séance : ${esc(d.nom)}, ${esc(today(new Date(d.debut)))}.</p>` }
   for(const p of programmes){
     h += `<h3>${esc(p.source.titre)}</h3>`;
@@ -252,8 +323,8 @@ function renderSeances(){
   }
   if(methode) h += `<h3>Pour aller plus loin</h3><button class="seance" id="go-methode"><b>${esc(methode.source.titre)}</b><span class="mute small">Méthode en 3 étapes et progressions par mouvement</span></button>`;
   app.innerHTML = h;
-  app.querySelectorAll('.seance[data-id]').forEach(b => b.onclick = () => { choix = trouver(b.dataset.id); vue = 'apercu'; render(); scrollTo(0,0) });
-  const gm = $('#go-methode'); if(gm) gm.onclick = () => { vue = 'methode'; render(); scrollTo(0,0) };
+  app.querySelectorAll('.seance[data-id]').forEach(b => b.onclick = () => { choix = trouver(b.dataset.id); aller('apercu') });
+  const gm = $('#go-methode'); if(gm) gm.onclick = () => aller('methode');
 }
 function trouver(id){ for(const p of programmes) for(const s of p.seances) if(s.id === id) return {seance:s, source:p.source}; return null }
 
@@ -279,7 +350,7 @@ function renderApercu(){
   <button class="btn main big" id="go">Commencer</button>
   <p class="small mute">Astuce : lance ta musique dans YouTube Music avant, puis reviens ici. L'écran reste allumé pendant la séance.</p>`;
   app.innerHTML = h;
-  $('#back').onclick = () => { vue = 'seances'; render() };
+  $('#back').onclick = () => aller('seances');
   $('#go').onclick = () => { const e = $('#ech').checked; store.set('sh-ech', e); startRun(choix, e) };
 }
 
@@ -294,7 +365,7 @@ function renderMethode(){
     if(e.a_completer) h += `<p class="small" style="color:var(--warn)">À compléter : ${esc(e.a_completer)}</p>`;
     h += `</div>`;
   }
-  app.innerHTML = h; $('#back').onclick = () => { vue = 'seances'; render() };
+  app.innerHTML = h; $('#back').onclick = () => aller('seances');
 }
 
 /* ---------- Séance en cours ---------- */
@@ -302,7 +373,7 @@ function startRun(c, echauff){
   audio(); garderEcran(true);
   const ech = echauff ? ECHAUFFEMENT.map(([n, d, notes], i) => ({bloc:'Échauffement guidé', exo:n, notes, kind:'timer', duree:d, serie:i+1, nSeries:ECHAUFFEMENT.length, serieMot:'Mouvement', rest: i === ECHAUFFEMENT.length-1 ? 20 : 5})) : [];
   run = {nom:c.seance.nom, id:c.seance.id, src:c.source.url, steps:[...ech, ...etapes(c.seance)], i:0, phase:'work', log:[], records:[], debut:Date.now(), stepStart:Date.now(), chrono:null, restEnd:0, sel:null};
-  vue = 'run'; ['seances','histo','reglages'].forEach(n => $('#nav-' + n).classList.remove('on'));
+  vue = 'run'; document.body.classList.add('running'); $('#titre').textContent = TITRES.run;
   annoncer(); renderRun(); ecouter();
 }
 function stepCur(){ return run.steps[run.i] }
@@ -363,7 +434,7 @@ function stopRun(save){ if(!run) return; if(save) finir(); stopEcoute(); garderE
 let tick = null;
 function renderRun(){
   clearInterval(tick);
-  if(!run){ vue = 'seances'; return render() }
+  if(!run){ vue = 'accueil'; return render() }
   if(run.phase === 'fin') return renderFin();
   const s = stepCur(), nxt = run.steps[run.i+1], rest = run.phase === 'rest';
   const done = run.log.length, total = run.steps.filter(x => x.kind !== 'ladder' && x.kind !== 'timer').length + (run.steps.some(x => x.kind === 'ladder') ? 1 : 0);
@@ -482,11 +553,11 @@ function renderFin(){
   app.querySelectorAll('[data-bascule]').forEach(b => b.onclick = () => { run.bascule = run.bascule || {}; run.bascule[b.dataset.bascule] = b.dataset.from; b.textContent = 'Noté : normales la prochaine fois'; b.disabled = true });
   $('#home').onclick = () => {
     // appliquer progression + ressenti
-    propositions(l, run.ressenti).forEach(p => { prog[p.k] = p.apres });
+    const delta = {}; propositions(l, run.ressenti).forEach(p => { if(p.apres !== (prog[p.k] || 0)) delta[p.k] = p.apres - (prog[p.k] || 0); prog[p.k] = p.apres });
     if(run.bascule) for(const base of Object.keys(run.bascule)){ variantes[base] = base; store.set('sh-var', variantes) }
     store.set('sh-prog', prog);
-    const h = store.get('sh-histo', []), e = h.find(x => x.debut === run.debut); if(e){ e.ressenti = run.ressenti ?? null; store.set('sh-histo', h) }
-    run = null; vue = 'seances'; $('#nav-seances').classList.add('on'); render();
+    const h = store.get('sh-histo', []), e = h.find(x => x.debut === run.debut); if(e){ e.ressenti = run.ressenti ?? null; e.progDelta = delta; store.set('sh-histo', h) }
+    run = null; aller('accueil');
   };
 }
 
@@ -624,11 +695,10 @@ function renderHisto(){
   const semaine = h.filter(s => Date.now() - s.debut < 7*864e5).length;
   const lastP = poids[poids.length-1], diff = poids.length > 1 ? Math.round((lastP.kg - poids[0].kg)*10)/10 : null;
   const depuis = lastP ? Math.floor((new Date(jour()) - new Date(lastP.d)) / 864e5) : null;
-  let html = `<h2>Suivi</h2>
-  <div class="row"><div class="card" style="flex:1;margin:4px 0"><span class="phase">Séances</span><p class="target" style="font-size:40px">${h.length}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Ces 7 jours</span><p class="target" style="font-size:40px">${semaine}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Semaines d'affilée</span><p class="target" style="font-size:40px">${serieSemaines(h)}</p></div></div>
+  const hStats = `<div class="row"><div class="card" style="flex:1;margin:4px 0"><span class="phase">Séances</span><p class="target" style="font-size:40px">${h.length}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Ces 7 jours</span><p class="target" style="font-size:40px">${semaine}</p></div><div class="card" style="flex:1;margin:4px 0"><span class="phase">Semaines d'affilée</span><p class="target" style="font-size:40px">${serieSemaines(h)}</p></div></div>
   <div class="card">${calendrier(h, calDecal)}</div>
-  ${bilan(h, poids, calDecal)}
-  <div class="card"><div class="row" style="justify-content:space-between"><b>Poids</b>${lastP ? `<span class="mute">${esc(lastP.kg)} kg${diff != null ? ` · ${diff > 0 ? '+' : ''}${diff} kg depuis le début` : ''}</span>` : ''}</div>
+  ${bilan(h, poids, calDecal)}`;
+  const hPoids = `<div class="card"><div class="row" style="justify-content:space-between"><b>Poids</b>${lastP ? `<span class="mute">${esc(lastP.kg)} kg${diff != null ? ` · ${diff > 0 ? '+' : ''}${diff} kg depuis le début` : ''}</span>` : ''}</div>
   ${depuis != null && depuis >= 7 ? `<p class="small" style="color:var(--warn)">Dernière pesée il y a ${depuis} jours : c'est le moment d'en ajouter une.</p>` : ''}
   ${poids.length ? '<svg class="courbe" id="c-poids"></svg>' : '<p class="mute small">Entre ta première pesée, puis une par semaine (même jour, le matin à jeun, c\'est l\'idéal).</p>'}
   <form id="f-poids" class="row" style="margin-top:10px"><input class="f" id="kg" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="kg" required style="flex:1 1 40%"><input class="f" id="kgd" type="date" value="${jour()}" style="flex:1 1 40%"><button class="btn main" style="flex:1 1 100%">Ajouter la pesée</button></form>
@@ -638,14 +708,14 @@ function renderHisto(){
   const MES = [['taille','Taille'],['poitrine','Poitrine'],['bras','Bras'],['cuisse','Cuisse']];
   const mens = store.get('sh-mens', []).sort((a, b) => a.d < b.d ? -1 : 1);
   let mSel = store.get('sh-mes', 'taille'); const mPts = mens.filter(x => x[mSel] != null);
-  html += `<div class="card"><b>Mensurations</b>
+  const hMens = `<div class="card"><b>Mensurations</b>
   ${mens.length ? `<div class="row chips" style="margin-top:8px">${MES.map(([k, n]) => `<button class="chip ${k === mSel ? 'on' : ''}" data-mes="${k}">${n}</button>`).join('')}</div>
   ${mPts.length ? `<svg class="courbe" id="c-mens"></svg><p class="small mute">${mPts.length > 1 ? `${Math.round((mPts[mPts.length-1][mSel] - mPts[0][mSel])*10)/10 > 0 ? '+' : ''}${Math.round((mPts[mPts.length-1][mSel] - mPts[0][mSel])*10)/10} cm depuis le ${esc(dateFr(mPts[0].d))}` : 'Une seule mesure pour l\'instant.'}</p>` : '<p class="small mute">Pas encore de mesure pour celle-ci.</p>'}` : '<p class="small mute">En centimètres, une fois par mois suffit. Remplis seulement ce que tu veux suivre.</p>'}
   <form id="f-mens" class="row" style="margin-top:10px">${MES.map(([k, n]) => `<input class="f" id="m-${k}" type="number" inputmode="decimal" step="0.5" min="10" max="250" placeholder="${n} (cm)" style="flex:1 1 40%">`).join('')}<input class="f" id="m-d" type="date" value="${jour()}" style="flex:1 1 40%"><button class="btn main" style="flex:1 1 40%">Ajouter</button></form></div>`;
   // exercices : une courbe par exercice + variante + prise
   const cle = x => x.exo + (x.label ? ' · ' + x.label : '');
   const keys = [...new Set(h.flatMap(s => s.series.map(cle)))].sort((a, b) => a.localeCompare(b, 'fr'));
-  html += `<div class="card"><b>Exercices</b>`;
+  let html = `<div class="card"><b>Exercices</b>`;
   if(keys.length){
     let sel = store.get('sh-exo', keys[0]); if(!keys.includes(sel)) sel = keys[0];
     const pts = h.map(s => { const xs = s.series.filter(x => cle(x) === sel); if(!xs.length) return null; return {x:s.debut, tot:xs.reduce((a, x) => a + (x.valeur || 0), 0), best:Math.max(...xs.map(x => x.valeur || 0)), u:xs[0].unite} }).filter(Boolean);
@@ -662,33 +732,41 @@ function renderHisto(){
   <h3>Historique</h3>`;
   html += h.length ? h.slice().reverse().map(s => {
     const reps = s.series.filter(x => x.unite === 'reps').reduce((a, x) => a + (x.valeur || 0), 0);
-    return `<div class="card"><b>${esc(s.nom)}</b><p class="mute small">${esc(today(new Date(s.debut)))}${s.libre ? '' : ' · ' + fmt((s.fin - s.debut)/1000)} · ${s.series.length} séries · ${reps} reps${s.ressenti ? ' · ressenti ' + s.ressenti + '/10' : ''}</p></div>`;
+    return `<div class="card"><b>${esc(s.nom)}</b><p class="mute small">${esc(today(new Date(s.debut)))}${s.libre ? '' : ' · ' + fmt((s.fin - s.debut)/1000)} · ${s.series.length} séries · ${reps} reps${s.ressenti ? ' · ressenti ' + s.ressenti + '/10' : ''}</p><button class="chip" data-dels="${s.debut}">Supprimer</button></div>`;
   }).join('') : '<p class="mute">Aucune séance enregistrée pour l\'instant.</p>';
-  app.innerHTML = html + importExport();
-  if(poids.length) courbe($('#c-poids'), [{color:'var(--acc)', pts:poids.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p.kg}))}], 'kg');
+  const corps = vue === 'corps';
+  app.innerHTML = corps ? hPoids + hMens : hStats + html + importExport();
+  if(poids.length && $('#c-poids')) courbe($('#c-poids'), [{color:'var(--acc)', pts:poids.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p.kg}))}], 'kg');
   const d = $('#d-exo'); if(d){ const pts = JSON.parse(d.textContent); courbe($('#c-exo'), [{color:'var(--ok)', pts:pts.map(p => ({x:p.x, y:p.tot}))}, {color:'var(--acc)', pts:pts.map(p => ({x:p.x, y:p.best}))}]) }
-  if(mens.length && mPts.length) courbe($('#c-mens'), [{color:'var(--acc)', pts:mPts.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p[mSel]}))}], 'kg');
+  if(mens.length && mPts.length && $('#c-mens')) courbe($('#c-mens'), [{color:'var(--acc)', pts:mPts.map(p => ({x:new Date(p.d + 'T12:00').getTime(), y:p[mSel]}))}], 'kg');
   app.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => { store.set('sh-mes', b.dataset.mes); renderHisto() });
-  $('#f-mens').onsubmit = e => { e.preventDefault(); const dd = $('#m-d').value || jour(), rec = {d:dd}; let ok = false;
+  if($('#f-mens')) $('#f-mens').onsubmit = e => { e.preventDefault(); const dd = $('#m-d').value || jour(), rec = {d:dd}; let ok = false;
     MES.forEach(([k]) => { const v = parseFloat($('#m-' + k).value); if(v > 0){ rec[k] = Math.round(v*10)/10; ok = true } });
     if(!ok) return toast('Entre au moins une mesure');
     const all = store.get('sh-mens', []), ex = all.find(x => x.d === dd); if(ex) Object.assign(ex, rec); else all.push(rec);
     store.set('sh-mens', all); toast('Mesures enregistrées'); renderHisto() };
-  $('#cal-p').onclick = () => { calDecal--; renderHisto() }; $('#cal-n').onclick = () => { calDecal++; renderHisto() };
+  if($('#cal-p')) $('#cal-p').onclick = () => { calDecal--; renderHisto() }; if($('#cal-n')) $('#cal-n').onclick = () => { calDecal++; renderHisto() };
   const ex = $('#exo'); if(ex) ex.onchange = e => { store.set('sh-exo', e.target.value); renderHisto() };
-  $('#f-poids').onsubmit = e => { e.preventDefault(); const kg = Math.round(parseFloat($('#kg').value.replace(',', '.'))*10)/10, dd = $('#kgd').value || jour(); if(!(kg > 0)) return;
+  if($('#f-poids')) $('#f-poids').onsubmit = e => { e.preventDefault(); const kg = Math.round(parseFloat($('#kg').value.replace(',', '.'))*10)/10, dd = $('#kgd').value || jour(); if(!(kg > 0)) return;
     const p = store.get('sh-poids', []).filter(x => x.d !== dd); p.push({d:dd, kg}); store.set('sh-poids', p); toast('Pesée enregistrée'); renderHisto() };
   app.querySelectorAll('[data-delp]').forEach(b => b.onclick = () => { if(b.dataset.ok){ store.set('sh-poids', store.get('sh-poids', []).filter(x => x.d !== b.dataset.delp)); renderHisto() } else { b.dataset.ok = 1; b.textContent = 'Sûr ?' } });
-  $('#l-u').onchange = e => $('#l-val').placeholder = e.target.value === 's' ? 'Secondes' : 'Reps';
-  $('#f-libre').onsubmit = e => { e.preventDefault(); const exo = $('#l-exo').value.trim(), val = +$('#l-val').value; if(!exo) return;
+  if($('#l-u')) $('#l-u').onchange = e => $('#l-val').placeholder = e.target.value === 's' ? 'Secondes' : 'Reps';
+  if($('#f-libre')) $('#f-libre').onsubmit = e => { e.preventDefault(); const exo = $('#l-exo').value.trim(), val = +$('#l-val').value; if(!exo) return;
     const hh = store.get('sh-histo', []), now = Date.now(); let s = hh.find(x => x.libre && jour(new Date(x.debut)) === jour());
     if(!s){ s = {id:'libre', nom:'Séries hors programme', libre:true, debut:now, fin:now, series:[]}; hh.push(s) }
     s.series.push({exo, label:null, serie:s.series.filter(x => x.exo === exo).length + 1, cible:null, valeur:val, unite:$('#l-u').value, t:now}); s.fin = now;
     store.set('sh-histo', hh); store.set('sh-exo', exo); toast('Série ajoutée'); renderHisto() };
+  app.querySelectorAll('[data-dels]').forEach(b => b.onclick = () => {
+    if(!b.dataset.ok){ b.dataset.ok = 1; b.textContent = 'Toucher encore pour supprimer'; b.style.borderColor = 'var(--acc)'; return }
+    const t = +b.dataset.dels, hh = store.get('sh-histo', []), e = hh.find(x => x.debut === t);
+    if(e && e.progDelta) for(const [k, d] of Object.entries(e.progDelta)){ prog[k] = (prog[k] || 0) - d; if(!prog[k]) delete prog[k] }
+    store.set('sh-prog', prog); store.set('sh-histo', hh.filter(x => x.debut !== t)); toast('Séance supprimée'); renderHisto();
+  });
   bindIE();
 }
 function importExport(){ return `<h3>Sauvegarde</h3><p class="small mute">Tes données restent sur ce téléphone. Exporte-les de temps en temps (fichier à garder dans Google Drive par exemple) : séances, poids, mensurations, progression. Pour les récupérer sur un nouveau téléphone, utilise Importer.</p><div class="row"><button class="btn" id="exp">Exporter</button><label class="btn" for="imp">Importer</label><input type="file" id="imp" accept="application/json" hidden></div>` }
 function bindIE(){
+  if(!$('#exp')) return;
   $('#exp').onclick = () => {
     const blob = new Blob([JSON.stringify({version:2, exporte:new Date().toISOString(), histo:store.get('sh-histo', []), poids:store.get('sh-poids', []), mensurations:store.get('sh-mens', []), progression:store.get('sh-prog', {}), variantes:store.get('sh-var', {}), reglages:settings}, null, 1)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sport-heca-' + new Date().toLocaleDateString('fr-CA') + '.json'; a.click();
@@ -707,7 +785,7 @@ function bindIE(){
 
 /* ---------- Réglages ---------- */
 function renderReglages(){
-  app.innerHTML = `<h2>Réglages</h2><div class="card">
+  app.innerHTML = `<div class="card">
   <label class="sw">Commande vocale (« fini, 8 »)<input type="checkbox" id="s-voix" ${settings.voix ? 'checked' : ''}></label>
   <label class="sw">Annonces parlées (exercice suivant)<input type="checkbox" id="s-annonces" ${settings.annonces ? 'checked' : ''}></label>
   <label class="sw">Bips de repos<input type="checkbox" id="s-bips" ${settings.bips ? 'checked' : ''}></label>
@@ -718,6 +796,8 @@ function renderReglages(){
   <label class="sw" style="border:0;margin-top:8px">Heure de la séance<input class="f" type="time" id="s-heure" value="${esc(settings.heure)}" style="flex:0 0 130px;width:130px"></label>
   <p class="small mute">L'appli ne peut pas t'envoyer de notification quand elle est fermée. Le plus fiable : ajouter un rappel récurrent dans ton agenda Google, qui sonnera sur ton téléphone.</p>
   <div class="row"><a class="btn main" id="gcal" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" id="ics">Fichier agenda (.ics)</button></div></div>
+  <h3>Objectifs</h3>
+  <div class="card"><p class="small mute">Les objectifs montent ou baissent selon tes séances. Tu peux les remettre aux valeurs des programmes.</p><button class="btn" id="raz-prog" style="width:100%">Remettre les objectifs à zéro</button></div>
   <div class="row"><button class="btn" id="t-bip">Tester les bips</button><button class="btn" id="t-voix">Tester le micro</button></div>
   <p class="mic"><span class="dot" id="dot"></span><span id="mictxt"></span></p>
   <h3>Comment ça marche</h3>
@@ -746,6 +826,7 @@ function renderReglages(){
   $('#ics').onclick = () => { if(!settings.jours.length) return toast('Choisis au moins un jour'); const d = prochain();
     const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sport Heca//FR','BEGIN:VEVENT','UID:sport-heca-' + Date.now() + '@local','DTSTAMP:' + stamp(new Date(), '00:00'),'DTSTART:' + stamp(d, settings.heure),'DTEND:' + stamp(d, settings.heure, 45), rrule(),'SUMMARY:Séance de sport','DESCRIPTION:Ouvre Sport Heca et lance ta séance.','BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Séance de sport dans 15 min','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'rappels-sport.ics'; a.click() };
+  $('#raz-prog').onclick = e => { const b = e.currentTarget; if(!b.dataset.ok){ b.dataset.ok = 1; b.textContent = 'Toucher encore pour confirmer'; return } prog = {}; store.set('sh-prog', prog); b.textContent = 'Objectifs remis à zéro'; b.disabled = true };
   $('#t-bip').onclick = () => { audio(); sons.debutRepos(); setTimeout(sons.finRepos, 800) };
   $('#t-voix').onclick = () => {
     const d = $('#dot'), t = $('#mictxt');
